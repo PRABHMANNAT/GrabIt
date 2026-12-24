@@ -1,5 +1,28 @@
 import { duration, type Job } from "./api";
 
+import { useState } from "react";
+import { Copy } from "lucide-react";
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [status, setStatus] = useState("");
+  return (
+    <button
+      aria-label={label}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Copied");
+        } catch {
+          setStatus("Clipboard blocked");
+        }
+      }}
+    >
+      <Copy />
+      <span role="status">{status || label}</span>
+    </button>
+  );
+}
+
 export function FileDetails({ job }: { job: Job }) {
   return (
     <div className="fileDetails">
@@ -19,6 +42,7 @@ export function FileDetails({ job }: { job: Job }) {
                 .join(" · ")}
             </small>
           </div>
+          <CopyButton text={path} label="Copy path" />
         </div>
       ))}
       <small>{new Date(job.created * 1000).toLocaleString()}</small>
