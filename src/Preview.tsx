@@ -13,7 +13,14 @@ import {
   ChevronDown,
   SlidersHorizontal,
 } from "lucide-react";
-import { Picker, Stepper, Toggle, containers, audioFormats } from "./Controls";
+import {
+  Picker,
+  Stepper,
+  Toggle,
+  containers,
+  audioFormats,
+  Bitrate,
+} from "./Controls";
 import {
   api,
   bytes,
@@ -60,6 +67,7 @@ export function Result({
       : "best",
   );
   const [mode, setMode] = useState(settings?.mode || "max");
+  const [rate, setRate] = useState("0");
   const [audio, setAudio] = useState("");
   const [subtitle, setSub] = useState("");
   const [thumbnail, setThumb] = useState(false);
@@ -87,6 +95,7 @@ export function Result({
           quality: audio ? "best" : quality,
           mode,
           audio,
+          bitrate: Number(rate),
           subtitle,
           thumbnail,
           start: Number(start),
@@ -332,6 +341,7 @@ export function Result({
                         ]}
                       />
                     )}
+                    <Bitrate audio={audio} value={rate} onChange={setRate} />
                   </div>
                   {playlist && (
                     <small>

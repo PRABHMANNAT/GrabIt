@@ -219,6 +219,8 @@ def transform(job, path):
             "-c:a",
             encoders[audio],
         ]
+        if audio in ("mp3", "m4a", "opus") and opts.get("bitrate"):
+            args += ["-b:a", f"{opts['bitrate']}k"]
     elif mode == "webm":
         if not cut and stats["video"] == "vp9":
             args += ["-c:v", "copy"]

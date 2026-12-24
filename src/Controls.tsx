@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from "react";
 import * as Select from "@radix-ui/react-select";
 import {
   Check,
+  SlidersHorizontal,
   Minus,
   Plus,
   ChevronDown,
@@ -43,6 +44,28 @@ export const audioFormats: Choice[] = [
   { value: "flac", name: "FLAC audio", detail: "Lossless compression" },
 ];
 
+export function Bitrate({
+  audio,
+  value,
+  onChange,
+}: {
+  audio: string;
+  value: string;
+  onChange: (s: string) => void;
+}) {
+  return ["mp3", "m4a", "opus"].includes(audio) ? (
+    <Picker
+      icon={SlidersHorizontal}
+      label="Audio bitrate"
+      value={value}
+      onChange={onChange}
+      options={[0, 96, 128, 192, 256, 320].map((n) => ({
+        value: String(n),
+        name: n ? n + " kbps" : "Encoder default",
+      }))}
+    />
+  ) : null;
+}
 export function Picker({
   label,
   value,
