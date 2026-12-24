@@ -515,6 +515,20 @@ def change(
     return job_view(job, not privacy.revealed(req))
 
 
+GROUP_STATES = {"pause": ("queued", "merging", "downloading"), "resume": ("paused",)}
+
+
+@app.post("/api/queue/{action}")
+def group(req: Request, action: Literal["pause", "resume"]):
+    with lock:
+        targets = [
+            j.id for j in jobs.values() if j.data["state"] in GROUP_STATES[action]
+        ]
+        for key in targets:
+            change(req, key, action)
+        return len(targets)
+
+
 @app.post("/api/folder")
 def open_folder(req: Request):
     if not privacy.revealed(req):

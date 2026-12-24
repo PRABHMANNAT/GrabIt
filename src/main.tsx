@@ -432,7 +432,35 @@ function App() {
               </div>
             )}
             <section className="panel library">
-              {!inputPage && <h1>{tab}</h1>}
+              {!inputPage && (
+                <div className="row wrap">
+                  <h1 className="mr-auto">{tab}</h1>
+                  {tab === "Queue" && (
+                    <>
+                      {current.some((j) =>
+                        ["queued", "merging", "downloading"].includes(j.state),
+                      ) && (
+                        <button
+                          className="outline"
+                          onClick={() => action("queue/pause")}
+                        >
+                          <Pause />
+                          Pause all
+                        </button>
+                      )}
+                      {current.some((j) => j.state === "paused") && (
+                        <button
+                          className="outline"
+                          onClick={() => action("queue/resume")}
+                        >
+                          <Play />
+                          Resume all
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
               {!inputPage && issue && <Alert error={issue} />}
               {inputPage && (
                 <div className="queueTitle">
