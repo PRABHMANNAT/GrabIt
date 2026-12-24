@@ -27,6 +27,7 @@ export const containers: Choice[] = [
     detail: "Keep original streams without trimming",
   },
   { value: "webm", name: "WebM", detail: "VP9 video · Opus audio" },
+  { value: "mov", name: "QuickTime MOV", detail: "H.264 video · AAC audio" },
 ];
 
 export function Picker({

@@ -28,7 +28,7 @@ os.environ["PYTHONUTF8"] = "1"
 HOST = "127.0.0.1:18761"
 
 
-VideoMode = Literal["max", "mp4", "mkv", "webm"]
+VideoMode = Literal["max", "mp4", "mkv", "webm", "mov"]
 
 
 class Settings(BaseModel):

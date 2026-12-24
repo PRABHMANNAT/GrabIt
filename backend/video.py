@@ -247,7 +247,7 @@ def transform(job, path):
         else:
             args += ["-c:v", "copy"]
         args += ["-c:a", "aac" if cut or stats["audio"] != "aac" else "copy"]
-        if mode == "mp4":
+        if mode in ("mp4", "mov"):
             args += ["-movflags", "+faststart"]
     job.run([*args, str(target)])
     return target
