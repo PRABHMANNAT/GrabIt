@@ -469,5 +469,7 @@ def publish(job, paths):
                 candidate = dest.with_name(f"{dest.stem} ({n}){dest.suffix}")
             inside(Path(job.data["settings"]["folder"]), candidate)
             shutil.move(path, candidate)
-        files.append(dict(path=str(candidate), stats=stats))
+        files.append(
+            dict(path=str(candidate), stats=stats, size=candidate.stat().st_size)
+        )
     return files

@@ -509,6 +509,7 @@ function JobRow({
       stats?.height && `${stats.width} × ${stats.height}`,
       stats?.height && (stats.audio || "No audio"),
       f.path.split(".").pop()?.toUpperCase(),
+      bytes(f.size || 0),
     ]
       .filter(Boolean)
       .join(" · ");

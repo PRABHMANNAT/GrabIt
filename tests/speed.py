@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     hashes = set()
                     for j in tasks:
                         f = j["files"][0]
+                        assert Path(f["path"]).stat().st_size == f["size"] > 0
                         assert f["stats"]["height"] == 540 and f["stats"]["audio"]
                         hashes.add(
                             hashlib.sha256(Path(f["path"]).read_bytes()).digest()

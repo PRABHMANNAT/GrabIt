@@ -74,6 +74,7 @@ export type Job = {
   created: number;
   files: {
     path: string;
+    size?: number;
     stats?: {
       height: number;
       width: number;
