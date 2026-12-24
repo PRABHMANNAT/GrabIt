@@ -213,6 +213,23 @@ def transform(job, path):
             "-c:a",
             {"original": "copy", "mp3": "libmp3lame", "m4a": "aac"}[audio],
         ]
+    elif mode == "webm":
+        if not cut and stats["video"] == "vp9":
+            args += ["-c:v", "copy"]
+        else:
+            args += [
+                "-c:v",
+                "libvpx-vp9",
+                "-row-mt",
+                "1",
+                "-cpu-used",
+                "4",
+                "-crf",
+                "30",
+                "-b:v",
+                "0",
+            ]
+        args += ["-c:a", "copy" if not cut and stats["audio"] == "opus" else "libopus"]
     elif mode == "mkv" and not cut:
         args += ["-map", "0:V:0", "-map", "0:a:0?", "-c", "copy"]
     else:

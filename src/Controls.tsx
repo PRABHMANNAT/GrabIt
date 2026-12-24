@@ -26,6 +26,7 @@ export const containers: Choice[] = [
     name: "Matroska MKV",
     detail: "Keep original streams without trimming",
   },
+  { value: "webm", name: "WebM", detail: "VP9 video · Opus audio" },
 ];
 
 export function Picker({
