@@ -313,7 +313,33 @@ function App() {
               >
                 <section className="panel form">
                   <h1>New download</h1>
-                  <div className="paste">
+                  <div
+                    className="paste"
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "copy";
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const data = e.dataTransfer;
+                      const urls = (
+                        data.getData("text/uri-list") ||
+                        data.getData("text/plain")
+                      )
+                        .split(/\r?\n/)
+                        .map((s) => s.trim())
+                        .filter((s) => s && !s.startsWith("#"));
+                      if (
+                        data.files.length ||
+                        !urls.length ||
+                        urls.some((s) => !/^https?:\/\//i.test(s))
+                      )
+                        return warn({
+                          message: "Drop HTTP or HTTPS links only.",
+                        });
+                      submit(urls.join("\n"));
+                    }}
+                  >
                     <div className="flex gap-3 items-start">
                       <Link2 className="mt-1" />
                       <textarea
@@ -322,7 +348,7 @@ function App() {
                         ref={box}
                         rows={Math.min(4, links.split("\n").length)}
                         wrap="off"
-                        placeholder="Paste a link or @username"
+                        placeholder="Paste or drop a link, or enter @username"
                         value={links}
                         onChange={(e) => input(e.target.value)}
                         onKeyDown={(e) => {
