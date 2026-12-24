@@ -2,7 +2,7 @@
 
 ## Local checks
 
-- Python 3.12.16. All 61 pytest checks passed. Coverage includes unsafe extensions, mismatched content, Defender scan failure, PIN setup, unlock throttling and redacted API responses. Includes routing, URL restrictions, mixed DNS results, redirect blocking, Host and Origin checks, format selection, Unicode filenames, error handling, HTML, gallery and LinkedIn parsing, cookie isolation, deletion and settings validation. The installed Starlette version warns that its httpx test transport is deprecated.
+- Python 3.12.16. All 67 pytest checks passed. Coverage includes unsafe extensions, mismatched content, Defender scan failure, PIN setup, unlock throttling and redacted API responses. Includes routing, URL restrictions, mixed DNS results, redirect blocking, Host and Origin checks, format selection, Unicode filenames, error handling, HTML, gallery and LinkedIn parsing, cookie isolation, deletion and settings validation. The installed Starlette version warns that its httpx test transport is deprecated.
 - TypeScript and the production Vite build passed.
 - The default queue reached five simultaneous downloads of the MDN flower sample. A separate test temporarily reduced the minimum size from 8 MiB to 1 MiB for this small sample. All four range requests returned HTTP 206. All six files matched byte for byte, and ffprobe confirmed 540p video and audio. This checks concurrency and integrity, without assuming a fixed speed gain.
 - Live transfer test passed with a single worker and a 160 KiB/s limit. Paused with 131072 bytes saved, cancelled the queued item, restarted the app lifespan using the same SQLite file, resumed the partial file and retried the cancelled job. Both completed and were probed.
@@ -15,7 +15,11 @@ The light-only workspace passed live Chromium runs at 1440 and 390 pixels, inclu
 
 The browser tests configure a random PIN in a disposable profile. They check that a single PIN unlock persists across Downloads, Queue and History, that the toolbar eye locks all views together and that refreshing each view preserves an active unlock while a manual lock survives refresh. The custom control checks cover keyboard selection and focus return in quality menus, touch opening, audio mode changes, number steppers, thumbnail toggling, clearing history search, and the settings layout at 320 pixels. The optional Instagram check uses the public carousel below to exercise touch selection, the partial selection indicator, ZIP switching, keyboard select-all and disabling download when nothing is selected. Set `TEST_CAROUSEL=1` when running `tests/browser.py` to include it.
 
-Set `TEST_SCREENSHOT=1` to capture the README view in `.testbrowser/workspace.png` using the isolated profile. The direct MP4 comes from the public MDN example below. Live tests depend on network access.
+The Windows folder picker passed selection and cancellation checks, including a folder name with Punjabi characters. The quick picker saved a folder across refresh. The browser test also entered a separate writable path in Files and naming, reloaded the page and verified the downloaded file in that folder.
+
+The README screenshots use a disposable profile with the MDN flower clip and the YouTube sample below. The folder field shows an example path. The conversion run saved a three-second 360p MP4 copy from the 540p flower clip. The History captures show a favorite, file details and the locked view after conversion.
+
+Set `TEST_SCREENSHOT=1` to capture a workspace example in `.testbrowser/workspace.png`. Check that paths and visible history are safe to share before publishing any screenshot. Live tests depend on network access.
 
 ## Live media
 

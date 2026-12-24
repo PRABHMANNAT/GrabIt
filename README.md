@@ -1,111 +1,170 @@
 # GrabIt
 
-A local media downloader for Windows 11. Paste a link or an Instagram username, preview what’s available, and save the files you choose. One link box handles videos, playlists, posts, galleries and documents.
+A local media downloader and converter for Windows 11. Paste a link or an Instagram username, choose from the available formats, and save the result on your PC.
 
-[Download the Windows project](https://github.com/PRABHMANNAT/GrabIt/archive/refs/heads/main.zip) · [Open the web companion](https://grabit-prabhmannat.vercel.app) · [Test results](TESTING.md)
+**[Download the Windows ZIP](https://github.com/PRABHMANNAT/GrabIt/archive/refs/heads/main.zip)** · [Web companion](https://grabit-prabhmannat.vercel.app) · [Tested links and limitations](TESTING.md)
 
-![GrabIt desktop workspace showing a flower video preview, quality controls and a completed download](docs/workspace.png)
+![GrabIt showing a flower video preview with quality and format choices beside a finished YouTube download](docs/workspace.png)
 
-*Live Chromium capture with a public MDN flower clip and a test download. The desktop UI uses Manrope, translucent panels, custom keyboard controls and a compact queue.*
+## Quick start
 
-## Choose where to start
+You’ll need 64-bit Windows 11, an internet connection, Microsoft Defender Antivirus, and several GB of free space for the tools and temporary files.
 
-| Windows app | Web companion |
+1. Extract the ZIP to a writable folder with a short path. Run **setup.bat** once to install the tools and build the app.
+2. Run **start.bat**. It opens [GrabIt on this PC](http://127.0.0.1:18761/). Keep the console open while downloading. Press `Ctrl+C` there to stop the server.
+3. Paste or drop a web link. GrabIt inspects it automatically. Try the [five-second MDN flower clip](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4) shown above.
+4. Choose a quality and format, then select **Download**. When the job finishes, select **Open file** or **Open folder**.
+
+**Using the keyboard?** Use `Shift+Enter` between links and `Enter` to inspect them. With one preview ready and the paste box empty, press `Enter` again to download.
+
+The [web companion](https://grabit-prabhmannat.vercel.app) prepares links for the Windows app. With GrabIt running on the same PC, select **Open GrabIt**, review the links and press `Enter`. The handoff URL can contain private links. Downloads, conversions, site sessions and history stay on the PC.
+
+## What’s new
+
+| Task | Where to find it |
 | --- | --- |
-| Inspects links, shows quality choices, downloads, scans and verifies files locally. | Recognizes common link patterns in the browser and prepares a list for the Windows app. |
-| Requires 64-bit Windows 11, internet access, a working Microsoft Defender Antivirus installation and free disk space. | Open on the same PC with the Windows app running. Select **Open GrabIt**, review the pasted list, then press Enter on the local page. |
+| [Change the save location](#choose-a-download-folder) | Click the folder name below the paste box to open the Windows folder picker. |
+| [Save another format](#convert-a-saved-file) | In History, select **Convert** to trim, resize or extract audio from an existing file. |
+| [Manage a batch](#manage-a-batch) | Paste several links, set options per preview, then select **Queue all selected**. |
+| [Find a download](#find-and-organize-downloads) | Search History, filter by file type, star favorites or restore archived entries. |
+| [Hide titles and thumbnails](#hide-download-details) | The toolbar eye controls all three views. Refresh keeps your current view and lock state. |
 
-The companion uses a URL fragment for the handoff. It never requests your PIN or cookies. Avoid sharing the handoff URL, which can contain private links. The public site has no download workers or access to your local history.
+## Choose a download folder
 
+**Click the folder name or pencil below the paste box.** Choose a folder in Windows to save it immediately. Cancel keeps the previous location. New downloads and conversions use the new folder. Queued jobs and existing files stay where they were.
 
-## Start
+To type a path or change the naming rules, click the sliders beside **Best quality**, expand **Files and naming**, then select **Browse** or enter a writable local path. Choose **Save settings**.
 
-1. Extract the project to a writable local folder on 64-bit Windows 11. Keep the folder path short. Run **setup.bat** with an internet connection. Allow several GB for tools, temporary downloads and conversions.
-2. Run **start.bat**. It starts FastAPI and opens [the local app](http://127.0.0.1:18761). Leave the console open. Press Ctrl+C there to stop the server. Running the launcher twice reopens the same app.
-3. Paste a public link. The preview opens automatically. Select a quality, then choose **Download**. With one preview and an empty link field, Enter starts the download. For keyboard entry use Shift+Enter between links and Enter to inspect.
+![Files and naming expanded with the Download folder field, Browse button, filename template, concurrency and speed controls](docs/location.png)
 
-This is a standalone repository. It uses its own port, virtual environment, built frontend, settings, history and session files. It does not install a service or expose a LAN listener. Phone-width support is a responsive layout on the same PC.
+The default location is `%USERPROFILE%\Downloads\Media`. The screenshot uses `C:\Downloads\Media` as an example. Use the filename template to decide whether GrabIt creates subfolders.
 
-The toolbar switches between Downloads, Queue and History. The link field expands for multiple lines. Click the folder name below the paste box to choose a download location in Windows. Selecting a folder saves it for future downloads and conversions. Cancel leaves the current location unchanged. Existing files and queued jobs keep their original locations. The filename template can still create subfolders inside the chosen folder.
-
-Select the quality and sliders button beside the folder to expand settings in place. Under **Files and naming**, use **Browse** or type a local path and choose **Save settings**. For files directly in the chosen folder use a template such as `{title} [{id}] {quality}`. **Files and naming**, **Site sessions** and **Engine health** open independently.
-
-## Hide details
-
-Select the eye in the toolbar. On a new installation, set your own 5–12 digit PIN. Once configured, the app hides titles and thumbnails by default, and hides job URLs, paths and file actions in locked views. Use the toolbar eye to enter your PIN once for Downloads, Queue and History. You can switch between all three views without entering it again. Click the eye in any view to lock all three immediately. Refreshing the same tab keeps your current view and lock state for the remainder of the five-minute session. The server checks the temporary token on refresh. The PIN is never stored in the browser. Switching away from the tab or reaching the timeout locks the app. Five incorrect attempts trigger a one-minute delay.
-
-The PIN verifier uses a random salt and PBKDF2-HMAC-SHA256. This feature provides screen privacy. Anyone with access to your Windows account can still read files and local data. Use Windows account security and disk encryption for stronger protection.
-
-## Convert a download
-
-Choose **Container** in the preview to set a video format before downloading. **Download as** switches to audio extraction when an audio stream is available. Use **More options** for trimming, removing audio, or stripping source tags and chapters. Set a custom name under **File name** without the extension.
-
-Already saved a file? In **History**, select **Convert** (the two arrows on narrow screens), choose an output and select **Convert copy**. The app reads the existing file on disk and queues a separate copy in the current download folder. The source must still be in its recorded location. The converter accepts completed app downloads only. **Re-download** inspects the website again.
-
-| Output | Available choices |
+| Save files | Filename template |
 | --- | --- |
-| Video | MP4 and MOV use H.264 and AAC. WebM uses VP9 and Opus. MKV copies the main streams when no trimming or resizing is needed. |
-| Audio | Original codec, MP3, M4A, Opus, PCM WAV or FLAC. Choose a target bitrate for MP3, M4A and Opus. |
-| Still images | JPEG with a white background, PNG or WebP. Keep the original for animated files. |
+| Inside platform and author folders (default) | `{platform}/{author}/{title} [{id}] {quality}` |
+| Directly in the selected folder | `{title} [{id}] {quality}` |
+| Grouped by platform only | `{platform}/{title} [{id}]` |
 
-**Output size** offers the source size and smaller heights. FFprobe verifies the saved resolution. Converting to a lossless format cannot restore detail lost in the original. Encoding can take time and use considerable CPU. Progress follows the encoded timestamps when duration is known. Resume restarts an interrupted conversion.
+For a single download, expand **File name** in the preview and enter a name without the extension. GrabIt cleans Windows filenames, preserves Unicode, shortens long paths and adds a numbered suffix when a name already exists.
+
+## Convert a saved file
+
+Open **History → Convert** on a completed download. Choose **Convert to** and, for a smaller video, **Output size**. Select **Convert copy** to queue a new file. GrabIt reads the original from disk and leaves it untouched.
+
+![History with a 540p MP4 selected for conversion to a 360p copy trimmed to the first three seconds](docs/convert.png)
+
+**Try the example above.** Choose **Compatible MP4**, set **Output size** to **360p**, expand **Trim copy** and set **End** to **3** seconds. Leave **Start** at zero. The result is a three-second clip with audio.
+
+| Output | Choices |
+| --- | --- |
+| Video | MP4 or MOV with H.264 and AAC, WebM with VP9 and Opus, or MKV. MKV keeps the main streams when no resizing or trimming is needed. |
+| Audio | Original codec, MP3, M4A, Opus, 16-bit PCM WAV or FLAC. MP3, M4A and Opus offer target bitrates from 96 to 320 kbps. |
+| Still images | JPEG with a white background, PNG or WebP. Keep the original for animated images. |
+
+The converter works with completed GrabIt downloads that are still at their recorded paths. If the original moved, restore it or use **Re-download** to inspect the source again. Video sizes are limited to the original height or smaller. FFprobe checks the saved resolution and streams. An interrupted conversion starts over when resumed.
 
 <details>
-<summary>See the converter on a phone-width screen</summary>
+<summary>See the converter at phone width</summary>
 
-![The History conversion controls with MP4 and a 144p output size selected](docs/convert-phone.png)
+![Compact History row with the two-arrow conversion control, MP4 settings and Convert copy button](docs/convert-phone.png)
+
+The layout adapts to narrow browser windows on the same PC. GrabIt listens only on `127.0.0.1`.
 
 </details>
 
-## Manage several downloads
+## Manage a batch
 
-- Drop web links into the paste box or paste one per line. Configure each preview and use **Queue all selected**. Review the count in each preview. Searching a playlist or gallery preserves selections outside the search. **Select by number** replaces the selection with entries such as `1, 3-6, 9`.
-- In **Queue**, move a waiting item to the front, pause or resume the group, or retry failed jobs. Active jobs finish before a priority item takes their slot.
-- In **History**, open the three dots for technical details, copy actions, favorites and archiving. Archive keeps files on disk and removes finished entries from the main list. Under **History filters**, select **View archive** to restore them. Recorded sizes and stream details may be unavailable for older files.
-- Filter by status or saved format, sort by date, title or size, and export matching records to JSON. Exports include titles and technical details. File paths and source URLs are omitted. Treat copied links as private because some include access tokens.
+- **Multiple links** — Paste one per line. Set a format for each preview, then choose **Queue all selected**. Duplicate warnings help you spot links already in the queue or history.
+- **Playlists and galleries** — Search by title, author or type. Selections outside the search stay checked. **Select by number** replaces your selection with entries such as `1, 3-6, 9`. Eligible galleries can be saved as a ZIP.
+- **Queue controls** — Move a waiting item to the front, pause or resume all eligible jobs, or retry failed jobs together. Partial downloads resume when the source supports it. Cancel discards the working files.
+- **Speed** — New installations start with **five simultaneous downloads** and **no speed limit**. The sliders below the paste box let you set 1–6 downloads and a per-download limit in KiB/s. Zero means unlimited.
 
-## Download options
+<details>
+<summary>How parallel downloads work</summary>
 
-- Video uses yt-dlp and Deno with matching EJS scripts. Best quality uses the highest reported non-upscaled height and a matching audio stream where available. Max quality keeps the source codecs. Most compatible copies H.264/AAC when possible and converts other codecs to MP4. Exact heights can differ on vertical videos. Source quality choices come from the inspected streams. Estimates refer to the source streams before conversion.
-- More options offers time cuts in seconds, subtitles and thumbnail files when available. Original audio copies the source codec. Cuts made by stream copy can follow packet boundaries. Encoding a large file can take longer than downloading it.
-- For playlists paste the playlist URL. A watch URL with a list parameter downloads the individual video. The first playable item supplies the shared quality menu. Other entries are checked at download time and fail individually if the exact height is missing.
-- Instagram accepts a post, Reel, story, highlight, profile URL or @username. Choose profile picture, stories, highlights or posts after inspecting a profile. Gallery results are limited to the first 500 files. When gallery access requires a session the public video extractor can still return public video slides. It may omit photos.
-- LinkedIn tries public post metadata and the public embed, then Chromium when more information is needed. Pick TXT or Markdown for post text. A PDF requires a published PDF or accessible document page images.
-- Any website checks for direct files, yt-dlp including generic extraction, gallery-dl, static markup and browser-loaded media. The Chromium scan can be requested from a site preview. Multi-item results have filters, checkboxes and ZIP export. Media dimensions, previews and sizes depend on available metadata. The first 24 page items receive additional metadata checks. The scanner samples a page for a few seconds without clicking controls or signing in.
-- Queue supports pause, resume, cancel and retry. Partial files resume where the server and transfer protocol support it. A conversion may restart. Cancel discards the working files. Completed files stay in the selected folder. History can search titles, sites, URLs and states. Re-download inspects the original URL again so expiring links can be refreshed. Duplicate names get a numbered suffix.
+With no speed limit, GrabIt requests up to eight fragments at once for supported HLS and DASH streams. Direct files of at least 8 MiB can use four parallel transfers when the server advertises byte ranges and a strong ETag. Each piece resumes independently. Assembly can temporarily require another file’s worth of free space.
 
-## Settings and local storage
+If the server ignores ranges or changes the file version, GrabIt starts a fresh copy. A manual speed limit restores single-stream transfers. Actual speed depends on the source, connection and disk.
 
-The default destination is `%USERPROFILE%\Downloads\Media`. The default template is `{platform}/{author}/{title} [{id}] {quality}`. Use a local absolute path. The app cleans Windows filenames, shortens paths and preserves Unicode. New installations start with **five simultaneous downloads** and **no speed limit**. Set concurrency from 1 to 6 and speed per download in KiB/s. Zero means unlimited.
+</details>
 
-With the limit at zero, GrabIt requests up to eight fragments at once for supported HLS and DASH streams. Direct files of at least 8 MiB can use four parallel transfers when the server advertises byte ranges and a strong ETag. Each piece resumes independently. Assembly can temporarily require another file’s worth of free space. If the server ignores ranges or changes the file version, GrabIt discards the pieces and downloads one fresh copy. A manual rate limit restores single-stream transfers. Speed depends on the source, connection and disk. Changes apply to new jobs. If the preferred quality is absent, the preview defaults to Best quality.
+## Find and organize downloads
 
-SQLite history, signed media links, temporary work and site sessions live under `%LOCALAPPDATA%\LinkFetcher`. Keep this directory private. Sessions are plaintext files protected by your Windows account permissions. Keep your account password out of the app.
+Use **History** to search titles, sites, URLs or states. The filter button beside the star opens **Status**, **File type** and **Sort by**. Sort by date, title or total saved size.
 
-1. Export your own authorized session in Netscape cookies.txt format using a trusted local tool. Treat it as sensitive. Do not send it to anyone.
-2. In Settings enter the site domain such as `instagram.com`, choose **Import cookies.txt** and select the file. The app keeps entries for that domain and its subdomains. The API lists imported domains only.
-3. Reinspect the link. Delete the imported session in Settings when finished. Delete the original export yourself if you no longer need it. A job already running may retain a temporary copy until the engine exits.
+![History showing the filters, a favorite, file metadata, Copy path, Archive and Export JSON](docs/history.png)
 
-Use only content you may download and are allowed to access. There is no DRM bypass or CAPTCHA solver. HTTP and HTTPS use ports 80 and 443. A local forwarding proxy validates public addresses at connection time and pins the resolved IP. External media and browser traffic still contact the source sites. Keep this single-user service on loopback. Do not expose it through a tunnel.
+- Open **…** on a row to inspect codecs, duration, sample rate and audio channels. Older entries may have fewer details. **Copy path** and **Copy source link** put the selected value on your clipboard. Source links can contain private tokens.
+- Choose **Favorite** and use the star beside search to show only favorites.
+- **Archive** hides a completed record and keeps its files on disk. To bring it back, open **History filters → View archive → … → Restore**.
+- **Export JSON** saves the filtered records with titles, dates and technical details. It omits local file paths and source URLs.
+
+## Hide download details
+
+Select the toolbar eye to set a **5–12 digit PIN**. One unlock covers Downloads, Queue and History. Click the eye again to lock all three. Locked views hide titles, thumbnails, job URLs, file paths and file actions. Platform and progress remain visible.
+
+![Locked History with three hidden titles and the platform, output choice and status still visible](docs/locked.png)
+
+Refreshing the same tab preserves the current view and the remaining time in the **five-minute** unlock session. Refreshing never extends the timer. Switching away from the tab or reaching the timeout locks the app. Five incorrect PIN attempts trigger a one-minute delay.
+
+The browser uses a temporary token on refresh. The local app stores a salted PBKDF2-HMAC-SHA256 PIN verifier. The PIN protects what appears on screen. Anyone with access to your Windows account can still read saved files and local data.
+
+## Links and download options
+
+GrabIt chooses an extractor from the link. Availability depends on the page, region and your account’s access. See [live test results and unverified cases](TESTING.md#live-media) for specific examples.
+
+| Paste | What to expect |
+| --- | --- |
+| Video or Short | **Quality** lists reported resolutions. **Best quality** selects the highest available source. **Max quality** keeps source codecs. **Compatible MP4** copies compatible streams or converts them to H.264 and AAC. |
+| Playlist URL | The first playable video supplies the shared quality choices. Each item is checked separately. A watch URL containing a playlist parameter downloads the individual video. |
+| Instagram link or `@username` | Post, Reel, carousel, story and highlight links are detected automatically. A profile offers profile picture, stories, highlights or posts. Galleries are limited to 500 files. Public video fallback can omit photos. |
+| LinkedIn post | GrabIt checks public metadata and the public embed before Chromium. Text can be saved as TXT or Markdown. PDF export requires an accessible document or page images. |
+| Direct file or other website | GrabIt tries direct files, yt-dlp, gallery-dl, HTML and browser-loaded media. **Scan page with Chromium** is available on eligible previews. The first 24 page items receive extra metadata checks. |
+
+**Download as** offers audio extraction when a track is available. For clips longer than 30 seconds, use **First 30s** or **Last 30s** to set the trim range. **More options** can trim by time, remove audio or source tags and chapters, and save available subtitles or a thumbnail. Cuts that copy streams may follow packet boundaries. Size estimates describe the source before conversion.
+
+## Site sessions and local storage
+
+Use only content you have permission to save. GrabIt does not bypass DRM or solve CAPTCHAs. When a site requires a login, use your own authorized session.
+
+1. Export a Netscape-format `cookies.txt` file with a trusted local tool. Keep the file private.
+2. Open **Download settings → Site sessions**. Enter the site domain, such as `instagram.com`, then select **Import cookies.txt**.
+3. Inspect the link again. Use **Delete** beside the domain to remove the imported session. Remove the original export separately when you no longer need it.
+
+The app retains matching cookies for the domain and its subdomains. The session list shows domain names only. A running job may keep a temporary copy until its engine exits.
+
+SQLite history, signed media links, temporary work and site sessions live under `%LOCALAPPDATA%\LinkFetcher`. Session files are plaintext. Keep this directory private and protect your Windows account.
 
 ## Download safety
 
-GrabIt blocks recognized installer, executable, script, Office and archive links. It checks file signatures, verifies recognized image files, rejects common active PDF features, and uses ffprobe to check media streams. [Microsoft Defender](https://learn.microsoft.com/en-us/defender-endpoint/command-line-arguments-microsoft-defender-antivirus) must clear each completed output before it moves to your download folder. ZIP exports are assembled locally from checked items. Remote ZIP downloads are blocked.
+GrabIt blocks recognized software, script, Office and external archive links. It checks file signatures, verifies images, rejects common active PDF features and inspects media streams with ffprobe. [Microsoft Defender](https://learn.microsoft.com/en-us/defender-endpoint/command-line-arguments-microsoft-defender-antivirus) must clear each completed output before it moves to the download folder. ZIP exports are assembled locally from checked files.
 
-Some untrusted bytes must reach temporary storage for inspection. These layers reduce risk and cannot guarantee a file is harmless. Keep Windows and the media engines current, use trusted sources, and review Windows Security if Defender blocks or cannot scan a file.
+Untrusted bytes can reach temporary storage during inspection. These checks reduce risk but cannot guarantee every file is harmless. Use trusted sources and keep Windows and the media engines current.
+
+The single-user server listens on `127.0.0.1:18761`. External media requests contact the source sites. A local forwarding proxy checks public addresses at connection time and pins the resolved IP. HTTP and HTTPS use ports 80 and 443. Keep the app on loopback and avoid exposing it through a tunnel.
 
 ## Updates and fixes
 
-- Pause active downloads before **Download settings → Engine health → Update engines**. It refreshes yt-dlp with EJS, gallery-dl, Deno, FFmpeg and ffprobe. Rerun setup after code changes or to reinstall Chromium and rebuild the UI. Setup uses Windows PowerShell, curl and tar, downloads project-local uv and Node 24, and creates a Python 3.12 virtual environment. The initial archive downloads are verified against publisher checksums.
-- For a login error, check access in your own browser and import fresh cookies. For rate limits wait at least five minutes. The app applies a five-minute host cooldown after a detected limit. Do not repeatedly retry.
-- If inspection expires or a CDN rejects a saved URL, paste the source again. For disk errors check free space on both the profile and destination drives. For unavailable quality inspect again.
-- If the launcher reports a port conflict it leaves the other process alone. The address is configured by HOST in backend/core.py. Use exactly the 127.0.0.1 address. A proxy, localhost alias or different Origin is rejected.
-- Select **Show details** on an error for filtered diagnostics. The backend suppresses access logs and filters session-related lines and URLs from error details.
-- The display name is defined once in src/api.ts. Rebuild the frontend after changing it.
+| Issue | What to do |
+| --- | --- |
+| Extraction stops working | Pause active downloads. Open **Download settings → Engine health → Update engines** to refresh yt-dlp, EJS, gallery-dl, Deno, FFmpeg and ffprobe. |
+| Login or rate limit | Check the page in your browser and import a fresh session if needed. After a rate limit, allow the five-minute host cooldown to finish. |
+| Expired link or missing quality | Inspect the original link again. Choose an available resolution. If the preferred default is unavailable, the preview falls back to **Best quality**. |
+| Folder or disk error | Pick a writable local folder. Check space on both the destination and Windows profile drives. |
+| Defender scan failed | Check Windows Security and verify Microsoft Defender Antivirus is running. |
+| App won’t open | Use [the exact local address](http://127.0.0.1:18761/). A proxy, localhost alias or different origin can be rejected. The launcher leaves a conflicting process alone. |
+| Updated source code | Run **setup.bat** again to rebuild the UI and install dependencies, then **start.bat**. |
+
+Select **Show details** on an error for filtered diagnostics. The backend suppresses access logs and filters session-related lines and URLs from error details.
 
 ## Development
 
-Run these in PowerShell from the project folder after setup.
+The Windows app uses React, TypeScript, Vite, Tailwind, FastAPI, SQLite and server-sent events. Setup uses Windows PowerShell, curl and tar to install project-local uv and Node 24, create a Python 3.12 environment and install Playwright Chromium. The initial archive downloads are checked against publisher checksums.
+
+<details>
+<summary>Build and run tests</summary>
+
+Run these commands in PowerShell from the project folder after setup.
 
 ```powershell
 $env:Path = "$PWD\.tools\node;$env:Path"
@@ -117,10 +176,30 @@ $env:Path = "$PWD\.tools\node;$env:Path"
 .\.venv\Scripts\python.exe tests\browser.py
 ```
 
-Run `npm run build:web` to build the Vercel companion in `web-dist`. The Windows build goes into `dist`. The frontend uses React, TypeScript, Vite and Tailwind. The local API uses FastAPI, SQLite and server-sent events.
+The last four commands use the internet. Browser tests use a disposable profile on `127.0.0.1:18762`. See [verification notes](TESTING.md) for coverage.
 
-Use the project Node directory on PATH when building manually. The last four tests need internet. The browser test uses a separate profile on 127.0.0.1 port 18762. See [verification notes](TESTING.md) for live coverage.
+FastAPI serves the Windows build from `dist`. Run `npm run build:web` to build the Vercel companion in `web-dist`. The display name lives in `src/api.ts` and the loopback address in `backend/core.py`.
 
-FastAPI serves the Vite build from dist. API calls changing state need the X-Local header set to 1. POST /api/inspect accepts a URL, section and optional scope. POST /api/jobs accepts a preview key, zero-based indices and options. Job lists and SSE are at /api/jobs and /api/jobs/events. POST to /api/jobs/{id}/pause, resume, cancel, retry, open or folder. Settings support GET and PUT. Health uses GET /api/health and updates use POST /api/engines/update.
+</details>
 
-For local conversion, send a JSON options object to `POST /api/library/{id}/convert?index=0`. The index refers to a published file. For example, `{"mode":"mp4","quality":"360"}` creates a 360p copy of a larger video. Use `{"audio":"mp3","bitrate":192}` for MP3. A configured PIN requires an active reveal token. The response is the new queue ID.
+<details>
+<summary>Local API reference</summary>
+
+Send `X-Local: 1` with state-changing requests. With a PIN configured, protected operations also require a valid `X-Reveal` token.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/inspect` | Inspect a URL with an optional section and scope. |
+| POST | `/api/jobs` | Queue a preview key, zero-based item indices and options. |
+| GET | `/api/jobs`, `/api/jobs/events` | Read jobs or follow the event stream. |
+| POST | `/api/jobs/{id}/{action}` | Pause, resume, cancel, retry, move to front (`first`), open a file or show its folder. |
+| POST | `/api/queue/{action}` | Pause, resume or retry eligible jobs together. |
+| POST | `/api/library/{id}/convert?index=0` | Convert the published file at the specified index. Returns the new job ID. |
+| GET, PUT | `/api/settings` | Read or replace settings. |
+| POST | `/api/settings/browse` | Open the Windows folder picker. Add `?save_location=true` to save the selection immediately. |
+| GET | `/api/health` | List installed engine versions. |
+| POST | `/api/engines/update` | Update the media engines. |
+
+For conversion, send `{"mode":"mp4","quality":"360"}` to downscale a larger video or `{"audio":"mp3","bitrate":192}` to extract an MP3.
+
+</details>
