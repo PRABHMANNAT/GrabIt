@@ -515,11 +515,15 @@ def change(
     return job_view(job, not privacy.revealed(req))
 
 
-GROUP_STATES = {"pause": ("queued", "merging", "downloading"), "resume": ("paused",)}
+GROUP_STATES = {
+    "pause": ("queued", "merging", "downloading"),
+    "resume": ("paused",),
+    "retry": ("failed",),
+}
 
 
 @app.post("/api/queue/{action}")
-def group(req: Request, action: Literal["pause", "resume"]):
+def group(req: Request, action: Literal["pause", "resume", "retry"]):
     with lock:
         targets = [
             j.id for j in jobs.values() if j.data["state"] in GROUP_STATES[action]

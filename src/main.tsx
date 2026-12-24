@@ -448,6 +448,15 @@ function App() {
                           Pause all
                         </button>
                       )}
+                      {current.some((j) => j.state === "failed") && (
+                        <button
+                          className="outline"
+                          onClick={() => action("queue/retry")}
+                        >
+                          <RotateCcw />
+                          Retry failed
+                        </button>
+                      )}
                       {current.some((j) => j.state === "paused") && (
                         <button
                           className="outline"
