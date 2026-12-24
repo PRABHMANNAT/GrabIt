@@ -375,6 +375,7 @@ def probe(path):
             "-protocol_whitelist",
             "file",
             "-show_streams",
+            "-show_format",
             "-of",
             "json",
             str(path),
@@ -384,7 +385,9 @@ def probe(path):
     )
     if p.returncode:
         raise ValueError("ffprobe could not verify media")
-    streams = json.loads(p.stdout)["streams"]
+    info = json.loads(p.stdout)
+    streams = info["streams"]
+    length = info.get("format", {}).get("duration", "")
     video = next(
         (
             s
@@ -396,6 +399,7 @@ def probe(path):
     )
     audio = next((s for s in streams if s["codec_type"] == "audio"), None)
     return dict(
+        duration=float(length) if re.fullmatch(r"\d+(?:\.\d+)?", str(length)) else None,
         height=video and video.get("height"),
         width=video and video.get("width"),
         video=video and video["codec_name"],

@@ -550,12 +550,14 @@ function JobRow({
           <small className="jobInfo">
             {[
               j.platform,
-              j.quality === "best"
-                ? "Best quality"
-                : Number(j.quality)
-                  ? j.quality + "p"
-                  : j.quality,
-              s,
+              j.conversion
+                ? "Convert · " + j.conversion.toUpperCase()
+                : j.quality === "best"
+                  ? "Best quality"
+                  : Number(j.quality)
+                    ? j.quality + "p"
+                    : j.quality,
+              s === "merging" && j.conversion ? "converting" : s,
               running && Math.floor(j.percent) + "%",
               j.speed ? bytes(j.speed) + "/s" : "",
               j.eta ? "ETA " + duration(j.eta) : "",

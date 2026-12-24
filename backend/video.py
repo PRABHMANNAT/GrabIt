@@ -267,7 +267,16 @@ def transform(job, path):
         args += ["-an"]
     if opts.get("strip_tags"):
         args += ["-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1"]
-    job.run([*args, str(target)])
+    duration = stats.get("duration") or opts["end"]
+    length = min(opts["end"] or duration, duration) - opts["start"]
+
+    def progress(line):
+        key, _, value = line.partition("=")
+        if key == "out_time_us" and value.isdigit() and length > 0:
+            job.update(percent=min(99, int(value) / 10000 / length))
+
+    job.update(state="merging", percent=0, speed=None, eta=None)
+    job.run([*args, "-progress", "pipe:1", "-nostats", str(target)], progress)
     return target
 
 
