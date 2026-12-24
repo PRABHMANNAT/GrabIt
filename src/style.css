@@ -143,8 +143,11 @@ main,
   gap: 9px;
 }
 .wordmark img {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 28%;
+  box-shadow: 0 1px 3px #1f283521;
 }
 .wordmark strong {
   font-size: 20px;
@@ -660,8 +663,8 @@ pre {
     font-size: 18px;
   }
   .wordmark img {
-    width: 20px;
-    height: 20px;
+    width: 26px;
+    height: 26px;
   }
   .folderButton {
     padding: 0;
@@ -748,8 +751,12 @@ pre {
   .toolbar {
     gap: 1px;
   }
-  .wordmark img {
-    display: none;
+  .wordmark strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .toolbar button {
     width: 38px;

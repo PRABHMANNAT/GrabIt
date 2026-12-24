@@ -1,4 +1,4 @@
-# GrabIt
+# <img src="public/grabit.png" width="48" height="48" align="center" alt=""> GrabIt
 
 A local media downloader and converter for Windows 11. Paste a link or an Instagram username, choose from the available formats, and save the result on your PC.
 

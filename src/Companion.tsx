@@ -180,7 +180,7 @@ function App() {
     <main className="glass companion">
       <header className="toolbar">
         <div className="wordmark">
-          <img src="/mark.svg" alt="" />
+          <img src="/grabit.png" alt="" />
           <strong>{NAME}</strong>
         </div>
         <nav aria-label="Open in the Windows app">

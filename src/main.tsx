@@ -358,7 +358,7 @@ function App() {
       <div className="glass">
         <header className="toolbar">
           <div className="wordmark">
-            <img src="/mark.svg" alt="" />
+            <img src="/grabit.png" alt="" />
             <strong>{NAME}</strong>
             <i
               className={online ? "up" : ""}
