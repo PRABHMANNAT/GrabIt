@@ -1,5 +1,5 @@
 import { Selection } from "./Selection";
-import { useState } from "react";
+import { useState, useImperativeHandle, type Ref } from "react";
 import {
   Download,
   Search,
@@ -58,7 +58,9 @@ export function Result({
   close,
   settings,
   inspect,
+  queueRef,
 }: {
+  queueRef?: Ref<() => void>;
   p: Preview;
   close: () => void;
   settings?: Settings;
@@ -99,6 +101,9 @@ export function Result({
   );
   const shown = new Set(filtered);
   const chosen = selected.filter((i) => shown.has(i)).length;
+  useImperativeHandle(queueRef, () => () => {
+    if (!busy && selected.length && item) void add();
+  });
   async function add() {
     if (!Number.isFinite(Number(start)) || !Number.isFinite(Number(end)))
       return setIssue({ message: "Enter times in seconds." });

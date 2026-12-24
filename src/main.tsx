@@ -110,6 +110,7 @@ function App() {
   const [links, input] = useState(draft),
     [previews, show] = useState<Preview[]>([]),
     [issue, warn] = useState<Problem>();
+  const submissions = useRef(new Map<string, () => void>());
   const box = useRef<HTMLTextAreaElement>(null);
   const inputPage = tab === "Downloads";
   const current = jobs
@@ -406,9 +407,31 @@ function App() {
                     </>
                   )}
                 </section>
+                {previews.filter((p) => p.items.length > 0).length > 1 && (
+                  <div className="row wrap justify-between">
+                    <button className="outline" onClick={() => show([])}>
+                      Clear previews
+                    </button>
+                    <button
+                      className="primary"
+                      disabled={previews.some((p) => p.loading)}
+                      onClick={() => {
+                        for (const p of previews)
+                          submissions.current.get(p.key)?.();
+                      }}
+                    >
+                      <Download />
+                      Queue all selected
+                    </button>
+                  </div>
+                )}
                 {previews.map((p) => (
                   <Result
                     key={p.key}
+                    queueRef={(submit) => {
+                      if (submit) submissions.current.set(p.key, submit);
+                      else submissions.current.delete(p.key);
+                    }}
                     p={
                       locked
                         ? {
