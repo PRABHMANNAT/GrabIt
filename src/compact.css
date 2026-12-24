@@ -438,3 +438,24 @@ nav .eye {
   color: #8b5617;
   background: #fff9e8;
 }
+.historyFilters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.historyFilters .control {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+.historyFilters small {
+  margin: 0 5px 10px;
+}
+.historyFilters .surface {
+  min-height: 36px;
+  font-size: 13px;
+}
+.historySearch button:is([aria-expanded="true"], [data-active="true"]) {
+  background: #fff;
+  color: #035373;
+}

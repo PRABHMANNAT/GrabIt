@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  ListFilter,
   Star,
   Ellipsis,
   Repeat2,
@@ -41,7 +42,7 @@ import {
   type Problem,
 } from "./api";
 import { Preferences } from "./Preferences";
-import { TextField } from "./Controls";
+import { TextField, Picker } from "./Controls";
 
 import { Alert, Result } from "./Preview";
 import "@fontsource-variable/manrope";
@@ -112,6 +113,8 @@ function App() {
   const recent = jobs.filter(
     (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
   );
+  const [state, setState] = useState("");
+  const [filters, setFilters] = useState(false);
   const [stars, showStars] = useState(false);
   const [query, search] = useState("");
   const visible =
@@ -120,6 +123,7 @@ function App() {
       : tab === "History"
         ? jobs.filter(
             (j) =>
+              (locked || !state || j.state === state) &&
               (locked || !stars || j.favorite) &&
               (j.platform + " " + j.title + " " + j.url + " " + j.state)
                 .toLowerCase()
@@ -430,32 +434,67 @@ function App() {
                 </div>
               )}
               {tab === "History" && !locked && (
-                <div className="historySearch">
-                  <TextField
-                    search
-                    icon={Search}
-                    label="Search history"
-                    placeholder="Search by title, site or status"
-                    value={query}
-                    onChange={search}
-                  />
-                  <button
-                    className="icon"
-                    aria-label="Favorites only"
-                    aria-pressed={stars}
-                    title="Favorites only"
-                    onClick={() => showStars(!stars)}
-                  >
-                    <Star fill={stars ? "currentColor" : "none"} />
-                  </button>
-                </div>
+                <>
+                  <div className="historySearch">
+                    <TextField
+                      search
+                      icon={Search}
+                      label="Search history"
+                      placeholder="Search by title, site or status"
+                      value={query}
+                      onChange={search}
+                    />
+                    <button
+                      className="icon"
+                      aria-label="Favorites only"
+                      aria-pressed={stars}
+                      title="Favorites only"
+                      onClick={() => showStars(!stars)}
+                    >
+                      <Star fill={stars ? "currentColor" : "none"} />
+                    </button>
+                    <button
+                      className="icon"
+                      aria-label="History filters"
+                      aria-expanded={filters}
+                      data-active={!!state}
+                      onClick={() => setFilters(!filters)}
+                    >
+                      <ListFilter />
+                    </button>
+                  </div>
+                  {filters && (
+                    <div className="historyFilters">
+                      <Picker
+                        label="Status"
+                        icon={ListFilter}
+                        value={state}
+                        onChange={setState}
+                        options={[
+                          "",
+                          ...new Set([...jobs.map((j) => j.state), state]),
+                        ]
+                          .filter((v, i) => !i || v)
+                          .map((value) => ({
+                            value,
+                            name: value
+                              ? value[0].toUpperCase() + value.slice(1)
+                              : "All statuses",
+                          }))}
+                      />
+                      <small>
+                        {visible.length} of {jobs.length}
+                      </small>
+                    </div>
+                  )}
+                </>
               )}
               {!visible.length ? (
                 <div className="empty">
                   <img src="/tray.svg" alt="" />
                   <h3>
                     {tab === "History"
-                      ? query || stars
+                      ? query || stars || state
                         ? "No matching downloads"
                         : "No downloads yet"
                       : "Your queue is empty"}
