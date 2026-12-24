@@ -413,3 +413,10 @@ nav .eye {
     padding-inline: 1px;
   }
 }
+.fileRecord button {
+  flex-shrink: 0;
+  max-width: 45%;
+}
+.fileDetails button {
+  border: 1px solid #fff;
+}

@@ -45,7 +45,12 @@ export function FileDetails({ job }: { job: Job }) {
           <CopyButton text={path} label="Copy path" />
         </div>
       ))}
-      <small>{new Date(job.created * 1000).toLocaleString()}</small>
+      <div className="row wrap">
+        <small className="mr-auto">
+          {new Date(job.created * 1000).toLocaleString()}
+        </small>
+        {job.url && <CopyButton text={job.url} label="Copy source link" />}
+      </div>
     </div>
   );
 }
