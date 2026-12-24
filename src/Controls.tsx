@@ -21,6 +21,11 @@ type ValueControl = {
 export const containers: Choice[] = [
   { value: "max", name: "Max quality", detail: "Keep original codecs" },
   { value: "mp4", name: "Compatible MP4", detail: "H.264 video · AAC audio" },
+  {
+    value: "mkv",
+    name: "Matroska MKV",
+    detail: "Keep original streams without trimming",
+  },
 ];
 
 export function Picker({

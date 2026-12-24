@@ -236,7 +236,7 @@ class Direct:
         source = transfer(job, item)
         opts = job.data["opts"]
         if item["kind"] in ("video", "audio") and (
-            opts["mode"] == "mp4" or opts["audio"] or opts["start"] or opts["end"]
+            opts["mode"] != "max" or opts["audio"] or opts["start"] or opts["end"]
         ):
             job.update(state="merging", speed=None, eta=None)
             source = transform(job, source)

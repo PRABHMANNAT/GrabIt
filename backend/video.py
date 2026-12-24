@@ -175,8 +175,8 @@ def transform(job, path):
         # The publishing step probes the unchanged file before releasing it.
         return path
     stats = probe(path)
-    mp4 = opts["mode"] == "mp4" and not audio and stats["video"]
-    if not (audio or cut or mp4):
+    mode = opts["mode"]
+    if not stats["video"] and not (audio or cut):
         return path
     if not stats["video"] and not audio:
         audio = "original"
@@ -190,7 +190,7 @@ def transform(job, path):
             "vorbis": "ogg",
             "flac": "flac",
         }.get(stats["audio"], "mka"),
-    }.get(audio, "mp4" if mp4 else "mkv")
+    }.get(audio, mode if mode != "max" else "mkv")
     target = job.work / ("converted." + ext)
     args = [
         "ffmpeg",
@@ -213,6 +213,8 @@ def transform(job, path):
             "-c:a",
             {"original": "copy", "mp3": "libmp3lame", "m4a": "aac"}[audio],
         ]
+    elif mode == "mkv" and not cut:
+        args += ["-map", "0:V:0", "-map", "0:a:0?", "-c", "copy"]
     else:
         if cut or stats["video"] != "h264":
             args += [
@@ -228,7 +230,7 @@ def transform(job, path):
         else:
             args += ["-c:v", "copy"]
         args += ["-c:a", "aac" if cut or stats["audio"] != "aac" else "copy"]
-        if mp4:
+        if mode == "mp4":
             args += ["-movflags", "+faststart"]
     job.run([*args, str(target)])
     return target

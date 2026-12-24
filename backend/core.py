@@ -28,18 +28,21 @@ os.environ["PYTHONUTF8"] = "1"
 HOST = "127.0.0.1:18761"
 
 
+VideoMode = Literal["max", "mp4", "mkv"]
+
+
 class Settings(BaseModel):
     folder: str = str(Path.home() / "Downloads" / "Media")
     template: str = "{platform}/{author}/{title} [{id}] {quality}"
     quality: str = Field(default="best", pattern="^(best|[1-9][0-9]{1,4})$")
-    mode: Literal["max", "mp4"] = "max"
+    mode: VideoMode = "max"
     concurrency: int = Field(5, ge=1, le=6)
     limit: int = Field(0, ge=0, le=1000000)
 
 
 class Options(BaseModel):
     quality: str = Field(default="best", pattern="^(best|[1-9][0-9]{1,4})$")
-    mode: Literal["max", "mp4"] = "max"
+    mode: VideoMode = "max"
     audio: Literal["", "original", "m4a", "mp3"] = ""
     subtitle: str = ""
     thumbnail: bool = False
