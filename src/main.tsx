@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  Star,
   Ellipsis,
   Repeat2,
   EyeOff,
@@ -111,15 +112,18 @@ function App() {
   const recent = jobs.filter(
     (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
   );
+  const [stars, showStars] = useState(false);
   const [query, search] = useState("");
   const visible =
     tab === "Queue"
       ? [...current, ...recent]
       : tab === "History"
-        ? jobs.filter((j) =>
-            (j.platform + " " + j.title + " " + j.url + " " + j.state)
-              .toLowerCase()
-              .includes(query.toLowerCase()),
+        ? jobs.filter(
+            (j) =>
+              (locked || !stars || j.favorite) &&
+              (j.platform + " " + j.title + " " + j.url + " " + j.state)
+                .toLowerCase()
+                .includes(query.toLowerCase()),
           )
         : [...current, ...recent.slice(0, 3)];
   useEffect(() => {
@@ -426,21 +430,32 @@ function App() {
                 </div>
               )}
               {tab === "History" && !locked && (
-                <TextField
-                  search
-                  icon={Search}
-                  label="Search history"
-                  placeholder="Search by title, site or status"
-                  value={query}
-                  onChange={search}
-                />
+                <div className="historySearch">
+                  <TextField
+                    search
+                    icon={Search}
+                    label="Search history"
+                    placeholder="Search by title, site or status"
+                    value={query}
+                    onChange={search}
+                  />
+                  <button
+                    className="icon"
+                    aria-label="Favorites only"
+                    aria-pressed={stars}
+                    title="Favorites only"
+                    onClick={() => showStars(!stars)}
+                  >
+                    <Star fill={stars ? "currentColor" : "none"} />
+                  </button>
+                </div>
               )}
               {!visible.length ? (
                 <div className="empty">
                   <img src="/tray.svg" alt="" />
                   <h3>
                     {tab === "History"
-                      ? query
+                      ? query || stars
                         ? "No matching downloads"
                         : "No downloads yet"
                       : "Your queue is empty"}
@@ -542,7 +557,9 @@ function JobRow({
   return (
     <article className={again ? "panel job historyRow" : "panel job"}>
       <div className="row">
-        {s === "done" ? (
+        {again && j.favorite ? (
+          <Star className="starred" fill="currentColor" />
+        ) : s === "done" ? (
           <CheckCircle2 className="success" />
         ) : running ? (
           <LoaderCircle className="animate-spin" />
@@ -649,7 +666,7 @@ function JobRow({
           </div>
         ),
       )}
-      {again && details && <FileDetails job={j} />}
+      {again && details && <FileDetails job={j} action={action} />}
       {again && j.files[convert] && (
         <Convert
           key={convert}

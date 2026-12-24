@@ -29,6 +29,7 @@ from .core import (
     normalize,
     platform,
     publish,
+    save,
     settings,
 )
 from .convert import convert, conversion
@@ -87,6 +88,8 @@ def job_view(j, private=False):
         "title": item["title"],
         "platform": item["platform"],
         "url": item.get("source", item["url"]),
+        "revision": d.get("revision", 0),
+        "favorite": not private and d.get("favorite", False),
         "conversion": (
             d["opts"]["audio"] or d["opts"].get("image") or d["opts"]["mode"]
         )
@@ -360,6 +363,21 @@ def convert_file(key: str, req: Request, options: Options, index: int = 0):
         job = conversion(jobs.get(key), index, options)
         jobs[job.id] = job
         return job.id
+
+
+@app.post("/api/library/{key}/favorite")
+def favorite(key: str, req: Request, value: bool):
+    with lock:
+        if not privacy.revealed(req):
+            raise HTTPException(403, "Unlock History first.")
+        j = jobs.get(key)
+        if not j:
+            raise HTTPException(404, "Job not found.")
+        if j.data["state"] not in ("done", "failed", "cancelled"):
+            raise HTTPException(409, "Wait for the download to finish.")
+        j.data.update(favorite=value, revision=j.data.get("revision", 0) + 1)
+        save("job:" + key, j.data)
+        return True
 
 
 def listing(private=False):

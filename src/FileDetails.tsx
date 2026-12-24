@@ -1,7 +1,7 @@
 import { duration, type Job } from "./api";
 
 import { useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, Star } from "lucide-react";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState("");
@@ -23,7 +23,13 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export function FileDetails({ job }: { job: Job }) {
+export function FileDetails({
+  job,
+  action,
+}: {
+  job: Job;
+  action: (s: string) => void;
+}) {
   return (
     <div className="fileDetails">
       {job.files.map(({ path, stats }) => (
@@ -49,6 +55,17 @@ export function FileDetails({ job }: { job: Job }) {
         <small className="mr-auto">
           {new Date(job.created * 1000).toLocaleString()}
         </small>
+        {["done", "failed", "cancelled"].includes(job.state) && (
+          <button
+            aria-pressed={!!job.favorite}
+            onClick={() =>
+              action("library/" + job.id + "/favorite?value=" + !job.favorite)
+            }
+          >
+            <Star fill={job.favorite ? "currentColor" : "none"} />
+            {job.favorite ? "Unfavorite" : "Favorite"}
+          </button>
+        )}
         {job.url && <CopyButton text={job.url} label="Copy source link" />}
       </div>
     </div>

@@ -420,3 +420,21 @@ nav .eye {
 .fileDetails button {
   border: 1px solid #fff;
 }
+.historySearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.historySearch .control {
+  flex: 1;
+  min-width: 0;
+}
+.historySearch .surface {
+  min-height: 39px;
+  font-size: 13px;
+}
+.historySearch button[aria-pressed="true"],
+.starred {
+  color: #8b5617;
+  background: #fff9e8;
+}
