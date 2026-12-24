@@ -4,6 +4,8 @@ import { api, type Job, type Problem } from "./api";
 import {
   Picker,
   Bitrate,
+  ClipPresets,
+  Stepper,
   Toggle,
   containers,
   audioFormats,
@@ -35,6 +37,8 @@ export function Convert({
 }) {
   const file = job.files[index],
     choices = formats(file);
+  const [start, setStart] = useState(""),
+    [end, setEnd] = useState("");
   const [target, setTarget] = useState(choices[0].value);
   const [rate, setRate] = useState("0"),
     [mute, setMute] = useState(false),
@@ -44,6 +48,13 @@ export function Convert({
   const audio = audioFormats.some((c) => c.value === target) ? target : "";
   const image = choices === imageFormats ? target : "";
   async function save() {
+    if (
+      !Number.isFinite(+start) ||
+      !Number.isFinite(+end) ||
+      (+end && +end <= +start) ||
+      (file.stats?.duration && +start >= file.stats.duration)
+    )
+      return setError({ message: "Enter a valid clip range in seconds." });
     setBusy(true);
     try {
       await api(
@@ -51,6 +62,8 @@ export function Convert({
         {
           mode: audio || image ? "max" : target,
           audio,
+          start: Number(start),
+          end: Number(end),
           image,
           bitrate: Number(rate),
           mute: !audio && mute,
@@ -95,6 +108,40 @@ export function Convert({
           Convert copy
         </button>
       </div>
+      {!image && (
+        <details className="extras">
+          <summary>
+            Trim copy{" "}
+            {start || end
+              ? `· ${start || 0}s – ${end ? end + "s" : "end"}`
+              : ""}
+          </summary>
+          <div className="trimFields">
+            <Stepper
+              decimal
+              unit="sec"
+              label="Start"
+              value={start}
+              onChange={setStart}
+            />
+            <Stepper
+              decimal
+              unit="sec"
+              label="End"
+              placeholder="End"
+              value={end}
+              onChange={setEnd}
+            />
+          </div>
+          <ClipPresets
+            duration={file.stats?.duration}
+            change={(a, b) => {
+              setStart(a);
+              setEnd(b);
+            }}
+          />
+        </details>
+      )}
       {error && <Alert error={error} />}
     </div>
   );

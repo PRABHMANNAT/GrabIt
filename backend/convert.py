@@ -31,7 +31,11 @@ def conversion(source, index, opts):
             else stats.get("video") and opts.mode != "max"
         )
     )
-    if not valid or (opts.end and opts.end <= opts.start):
+    if (
+        not valid
+        or (stats.get("duration") and opts.start >= stats["duration"])
+        or (opts.end and opts.end <= opts.start)
+    ):
         raise HTTPException(400, "Choose a supported output format and clip range.")
     item = data["item"]
     converted = dict(

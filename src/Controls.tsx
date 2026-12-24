@@ -304,3 +304,36 @@ export function Toggle({
     </button>
   );
 }
+export function ClipPresets({
+  duration,
+  change,
+}: {
+  duration?: number;
+  change: (start: string, end: string) => void;
+}) {
+  return (
+    <div className="row wrap">
+      {duration && duration > 30 ? (
+        <>
+          <button
+            type="button"
+            className="outline"
+            onClick={() => change("", "30")}
+          >
+            First 30s
+          </button>
+          <button
+            type="button"
+            className="outline"
+            onClick={() => change(String(+(duration - 30).toFixed(3)), "")}
+          >
+            Last 30s
+          </button>
+        </>
+      ) : null}
+      <button type="button" className="outline" onClick={() => change("", "")}>
+        Full length
+      </button>
+    </div>
+  );
+}

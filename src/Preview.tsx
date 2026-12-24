@@ -22,6 +22,7 @@ import {
   imageFormats,
   TextField,
   Bitrate,
+  ClipPresets,
 } from "./Controls";
 import {
   api,
@@ -418,6 +419,13 @@ export function Result({
                         </Toggle>
                       )}
                     </div>
+                    <ClipPresets
+                      duration={playlist ? undefined : item.duration}
+                      change={(a, b) => {
+                        setStart(a);
+                        setEnd(b);
+                      }}
+                    />
                   </details>
                 </>
               )}
