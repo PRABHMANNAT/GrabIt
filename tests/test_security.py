@@ -109,9 +109,20 @@ def test_pin_privacy_and_expiry(monkeypatch):
         assert "private.mp4" not in client.get("/api/jobs").text
         token = client.post("/api/privacy/unlock", json={"pin": pin}).json()["token"]
         header = {"x-reveal": token}
+        assert client.get("/api/privacy").json()["seconds"] == 0
+        deadline = privacy.tokens[token]
+        assert (
+            0
+            < client.get("/api/privacy", headers=header).json()["seconds"]
+            <= privacy.lifetime
+        )
+        assert privacy.tokens[token] == deadline
         assert "Private title" in client.get("/api/jobs", headers=header).text
         assert client.post("/api/jobs/one/open").status_code == 403
         client.post("/api/privacy/lock", headers=header)
+        assert client.get("/api/privacy", headers=header).json()["seconds"] == 0
+        privacy.tokens[token] = privacy.time.monotonic() - 1
+        assert client.get("/api/privacy", headers=header).json()["seconds"] == 0
         assert "Private title" not in client.get("/api/jobs", headers=header).text
         for _ in range(5):
             assert (

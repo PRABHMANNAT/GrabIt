@@ -30,7 +30,7 @@ The toolbar switches between Downloads, Queue and History. The link field expand
 
 ## Hide details
 
-Select the eye in the toolbar. On a new installation, set your own 5–12 digit PIN. Once configured, the app hides titles and thumbnails by default, and hides job URLs, paths and file actions in locked views. Use the toolbar eye to enter your PIN once for Downloads, Queue and History. You can switch between all three views without entering it again. Click the eye in any view to lock all three immediately. Reloading, hiding the browser tab or reaching the five-minute timeout also locks the app. Five incorrect attempts trigger a one-minute delay.
+Select the eye in the toolbar. On a new installation, set your own 5–12 digit PIN. Once configured, the app hides titles and thumbnails by default, and hides job URLs, paths and file actions in locked views. Use the toolbar eye to enter your PIN once for Downloads, Queue and History. You can switch between all three views without entering it again. Click the eye in any view to lock all three immediately. Refreshing the same tab keeps your current view and lock state for the remainder of the five-minute session. The server checks the temporary token on refresh. The PIN is never stored in the browser. Switching away from the tab or reaching the timeout locks the app. Five incorrect attempts trigger a one-minute delay.
 
 The PIN verifier uses a random salt and PBKDF2-HMAC-SHA256. This feature provides screen privacy. Anyone with access to your Windows account can still read files and local data. Use Windows account security and disk encryption for stronger protection.
 

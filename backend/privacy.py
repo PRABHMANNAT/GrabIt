@@ -45,9 +45,16 @@ def revealed(req):
         )
 
 
-@router.get("/api/privacy")
 def status():
     return {"configured": configured()}
+
+
+@router.get("/api/privacy")
+def session_status(req: Request):
+    # A refresh can resume an existing reveal, but never renew its deadline.
+    with lock:
+        expires = tokens.get(req.headers.get("x-reveal"), 0)
+        return {**status(), "seconds": max(0, expires - time.monotonic())}
 
 
 @router.post("/api/privacy/lock")

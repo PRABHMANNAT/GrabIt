@@ -60,8 +60,29 @@ const draft =
   "";
 if (location.hash) window.history.replaceState(null, "", location.pathname);
 type View = "Downloads" | "Queue" | "History";
+const reloadKey = "privacy.reload";
+function takeReload(): { tab: View; token: string } {
+  const fallback = { tab: "Downloads" as const, token: "" };
+  try {
+    const raw = sessionStorage.getItem(reloadKey);
+    sessionStorage.removeItem(reloadKey);
+    const navigation = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (!raw || navigation?.type !== "reload") return fallback;
+    const saved = JSON.parse(raw);
+    if (
+      ["Downloads", "Queue", "History"].includes(saved.tab) &&
+      typeof saved.token === "string"
+    )
+      return saved;
+  } catch {
+    // Storage can be unavailable in a restricted browser.
+  }
+  return fallback;
+}
+const reload = takeReload();
 function App() {
-  const [tab, go] = useState<View>("Downloads");
+  const [tab, go] = useState<View>(reload.tab);
   const [prefs, expand] = useState(false);
   const [protectedView, protect] = useState<boolean>();
   const [token, reveal] = useState("");
@@ -70,6 +91,7 @@ function App() {
   const locked = protectedView !== false && !token;
   const eyeLabel = locked ? "Unlock all views" : "Lock all views";
   const tokenRef = useRef("");
+  const leaving = useRef(false);
   function hide() {
     const old = tokenRef.current;
     tokenRef.current = "";
@@ -91,20 +113,65 @@ function App() {
     if (token) hide();
     else ask(true);
   }
+  function acceptReveal(key: string, ttl: number) {
+    setJobs([]);
+    protect(true);
+    expire(ttl);
+    tokenRef.current = key;
+    reveal(key);
+    ask(false);
+  }
   useEffect(() => {
-    api("privacy")
-      .then((s) => protect(s.configured))
+    let restore = true;
+    const key = reload.token;
+    reload.token = "";
+    const started = performance.now();
+    api("privacy", undefined, "GET", key)
+      .then((s) => {
+        const remaining = s.seconds - (performance.now() - started) / 1000;
+        if (restore && !document.hidden && s.configured && key && remaining > 0)
+          acceptReveal(key, remaining);
+        else protect(s.configured);
+      })
       .catch(warn);
     function onHide() {
-      if (document.hidden) hide();
+      if (document.hidden && !leaving.current) {
+        restore = false;
+        hide();
+      }
     }
-    window.addEventListener("pagehide", hide);
     document.addEventListener("visibilitychange", onHide);
-    return () => {
-      window.removeEventListener("pagehide", hide);
-      document.removeEventListener("visibilitychange", onHide);
-    };
+    return () => document.removeEventListener("visibilitychange", onHide);
   }, []);
+  useEffect(() => {
+    // Chromium closes the event stream before pagehide on reload.
+    function beginNavigation() {
+      leaving.current = true;
+    }
+    function onLeave(event: PageTransitionEvent) {
+      if (event.persisted) {
+        leaving.current = false;
+        hide();
+        return;
+      }
+      // Hand off only the short-lived token. The next document consumes it once.
+      try {
+        sessionStorage.setItem(
+          reloadKey,
+          JSON.stringify({ tab, token: tokenRef.current }),
+        );
+        leaving.current = true;
+      } catch {
+        hide();
+      }
+    }
+    window.addEventListener("beforeunload", beginNavigation);
+    window.addEventListener("pagehide", onLeave);
+    return () => {
+      window.removeEventListener("beforeunload", beginNavigation);
+      window.removeEventListener("pagehide", onLeave);
+    };
+  }, [tab]);
   useEffect(() => {
     if (!token) return;
     const timer = setTimeout(hide, seconds * 1000);
@@ -173,13 +240,13 @@ function App() {
           else setJobs(data);
         }
       } catch {
-        if (active) hide();
+        if (active && !leaving.current) hide();
       }
     };
     s.onopen = () => connect(true);
     s.onerror = () => {
       connect(false);
-      if (active && token) hide();
+      if (active && token && !leaving.current) hide();
     };
     return () => {
       active = false;
@@ -298,14 +365,7 @@ function App() {
           <Privacy
             setup={!protectedView}
             close={() => ask(false)}
-            success={(key, ttl) => {
-              setJobs([]);
-              protect(true);
-              expire(ttl);
-              tokenRef.current = key;
-              reveal(key);
-              ask(false);
-            }}
+            success={acceptReveal}
           />
         )}
         <main id="main">
