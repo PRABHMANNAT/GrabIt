@@ -45,6 +45,7 @@ class Options(BaseModel):
     mode: VideoMode = "max"
     audio: Literal["", "original", "m4a", "mp3", "flac", "wav", "opus"] = ""
     bitrate: Literal[0, 96, 128, 192, 256, 320] = 0
+    image: Literal["", "jpg", "png", "webp"] = ""
     strip_tags: bool = False
     mute: bool = False
     subtitle: str = ""
@@ -134,6 +135,11 @@ def destination(settings, meta, ext):
 
 
 RULES = [
+    (
+        "animated image",
+        "This image has multiple frames",
+        "Choose the original image to keep all frames.",
+    ),
     (
         "Defender scan",
         "Microsoft Defender did not clear this file",

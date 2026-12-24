@@ -206,6 +206,27 @@ def media_info(item, response):
         pass
 
 
+def convert_image(job, source):
+    from PIL import Image, ImageOps
+
+    fmt = job.data["opts"].get("image")
+    if not fmt:
+        return source
+    target = job.work / ("converted." + fmt)
+    validate(source)
+    with Image.open(source) as pic:
+        if getattr(pic, "is_animated", False):
+            raise ValueError("Animated image")
+        image = ImageOps.exif_transpose(pic).convert("RGBA")
+        image.info.clear()
+        if fmt == "jpg":
+            background = Image.new("RGB", image.size, "white")
+            background.paste(image, mask=image.getchannel("A"))
+            image = background
+        image.save(target, quality=95)
+    return target
+
+
 class Direct:
     def can_handle(self, url):
         return extension(url) in extensions
@@ -235,6 +256,8 @@ class Direct:
         item = job.data["item"]
         source = transfer(job, item)
         opts = job.data["opts"]
+        if item["kind"] == "image":
+            return [convert_image(job, source)]
         if item["kind"] in ("video", "audio") and (
             opts.get("strip_tags")
             or opts.get("mute")

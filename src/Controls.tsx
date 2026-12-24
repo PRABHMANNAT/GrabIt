@@ -31,6 +31,11 @@ export const containers: Choice[] = [
   { value: "mov", name: "QuickTime MOV", detail: "H.264 video · AAC audio" },
 ];
 
+export const imageFormats: Choice[] = [
+  { value: "jpg", name: "JPEG", detail: "White background" },
+  { value: "png", name: "PNG", detail: "Lossless · transparency" },
+  { value: "webp", name: "WebP", detail: "Compact · transparency" },
+];
 export const audioFormats: Choice[] = [
   { value: "opus", name: "Opus audio", detail: "Efficient compressed audio" },
   { value: "wav", name: "WAV audio", detail: "Uncompressed · 16-bit PCM" },

@@ -19,6 +19,7 @@ import {
   Toggle,
   containers,
   audioFormats,
+  imageFormats,
   Bitrate,
 } from "./Controls";
 import {
@@ -67,6 +68,7 @@ export function Result({
       : "best",
   );
   const [mode, setMode] = useState(settings?.mode || "max");
+  const [image, setImage] = useState("");
   const [strip, setStrip] = useState(false);
   const [mute, setMute] = useState(false);
   const [rate, setRate] = useState("0");
@@ -97,6 +99,7 @@ export function Result({
           quality: audio ? "best" : quality,
           mode,
           audio,
+          image,
           strip_tags: strip,
           mute: !audio && mute,
           bitrate: Number(rate),
@@ -424,6 +427,18 @@ export function Result({
                   Scan page with Chromium
                 </button>
               )}
+            {selected.some((i) => p.items[i].kind === "image") && (
+              <Picker
+                label="Still images"
+                icon={Layers}
+                value={image}
+                onChange={setImage}
+                options={[
+                  { value: "", name: "Original images" },
+                  ...imageFormats,
+                ]}
+              />
+            )}
             {issue && <Alert error={issue} />}
             <button
               className="primary ml-auto"
