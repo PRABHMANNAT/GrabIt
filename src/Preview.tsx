@@ -67,6 +67,7 @@ export function Result({
       : "best",
   );
   const [mode, setMode] = useState(settings?.mode || "max");
+  const [strip, setStrip] = useState(false);
   const [mute, setMute] = useState(false);
   const [rate, setRate] = useState("0");
   const [audio, setAudio] = useState("");
@@ -96,6 +97,7 @@ export function Result({
           quality: audio ? "best" : quality,
           mode,
           audio,
+          strip_tags: strip,
           mute: !audio && mute,
           bitrate: Number(rate),
           subtitle,
@@ -360,6 +362,9 @@ export function Result({
                       <ChevronDown />
                     </summary>
                     <div className="trimFields">
+                      <Toggle checked={strip} onChange={setStrip}>
+                        Remove tags and chapters
+                      </Toggle>
                       {item.audio && item.kind === "video" && !audio && (
                         <Toggle checked={mute} onChange={setMute}>
                           Remove audio

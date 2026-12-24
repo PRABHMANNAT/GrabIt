@@ -236,7 +236,8 @@ class Direct:
         source = transfer(job, item)
         opts = job.data["opts"]
         if item["kind"] in ("video", "audio") and (
-            opts.get("mute")
+            opts.get("strip_tags")
+            or opts.get("mute")
             or opts["mode"] != "max"
             or opts["audio"]
             or opts["start"]

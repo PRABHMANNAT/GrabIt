@@ -45,6 +45,7 @@ class Options(BaseModel):
     mode: VideoMode = "max"
     audio: Literal["", "original", "m4a", "mp3", "flac", "wav", "opus"] = ""
     bitrate: Literal[0, 96, 128, 192, 256, 320] = 0
+    strip_tags: bool = False
     mute: bool = False
     subtitle: str = ""
     thumbnail: bool = False

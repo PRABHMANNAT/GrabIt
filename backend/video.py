@@ -171,12 +171,18 @@ def transform(job, path):
     opts = job.data["opts"]
     audio = opts["audio"]
     cut = opts["start"] or opts["end"]
-    if not opts.get("mute") and not audio and not cut and opts["mode"] == "max":
+    if (
+        not opts.get("strip_tags")
+        and not opts.get("mute")
+        and not audio
+        and not cut
+        and opts["mode"] == "max"
+    ):
         # The publishing step probes the unchanged file before releasing it.
         return path
     stats = probe(path)
     mode = opts["mode"]
-    if not stats["video"] and not (audio or cut):
+    if not stats["video"] and not (audio or cut or opts.get("strip_tags")):
         return path
     if not stats["video"] and not audio:
         audio = "original"
@@ -259,6 +265,8 @@ def transform(job, path):
             args += ["-movflags", "+faststart"]
     if opts.get("mute") and not audio:
         args += ["-an"]
+    if opts.get("strip_tags"):
+        args += ["-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1"]
     job.run([*args, str(target)])
     return target
 
