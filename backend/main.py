@@ -88,6 +88,7 @@ def job_view(j, private=False):
         "title": item["title"],
         "platform": item["platform"],
         "url": item.get("source", item["url"]),
+        "priority": d.get("priority", 0),
         "revision": d.get("revision", 0),
         "archived": d.get("archived", False),
         "favorite": not private and d.get("favorite", False),
@@ -141,6 +142,13 @@ def run(job):
             shutil.rmtree(job.work, ignore_errors=True)
 
 
+def pending():
+    return sorted(
+        (j for j in jobs.values() if j.data["state"] == "queued"),
+        key=lambda j: (-j.data.get("priority", 0), j.data["created"]),
+    )
+
+
 def schedule(stop):
     while not stop.wait(0.25):
         if updating.locked():
@@ -149,11 +157,11 @@ def schedule(stop):
             free = settings()["concurrency"] - sum(
                 j.data["state"] in active for j in jobs.values()
             )
-            for j in list(jobs.values()):
+            for j in pending():
                 if free <= 0:
                     break
                 if j.data["state"] == "queued":
-                    j.update(state="downloading")
+                    j.update(state="downloading", priority=0)
                     threading.Thread(target=run, args=(j,), daemon=True).start()
                     free -= 1
 
@@ -441,7 +449,7 @@ def health():
 def change(
     req: Request,
     key: str,
-    action: Literal["pause", "resume", "cancel", "retry", "open", "folder"],
+    action: Literal["pause", "resume", "cancel", "retry", "open", "folder", "first"],
     index: int = 0,
 ):
     with lock:
@@ -496,6 +504,8 @@ def change(
         elif action in ("pause", "cancel") and state in ("downloading", "merging"):
             job.update(state="pausing" if action == "pause" else "cancelling")
             job.kill()
+        elif action == "first" and state == "queued":
+            job.update(priority=time.time())
         elif action == "pause" and state == "queued":
             job.update(state="paused")
         elif action == "cancel" and state in ("paused", "queued", "failed"):

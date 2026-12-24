@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  ArrowUpToLine,
   Archive,
   ListFilter,
   Star,
@@ -111,7 +112,13 @@ function App() {
     [issue, warn] = useState<Problem>();
   const box = useRef<HTMLTextAreaElement>(null);
   const inputPage = tab === "Downloads";
-  const current = jobs.filter((j) => !["done", "cancelled"].includes(j.state));
+  const current = jobs
+    .filter((j) => !["done", "cancelled"].includes(j.state))
+    .sort((a, b) =>
+      a.state === "queued" && b.state === "queued"
+        ? b.priority - a.priority || a.created - b.created
+        : Number(a.state === "queued") - Number(b.state === "queued"),
+    );
   const recent = jobs.filter(
     (j) =>
       !j.archived && j.state === "done" && Date.now() / 1000 - j.created < 3600,
@@ -628,6 +635,11 @@ function App() {
                         : j
                     }
                     token={token}
+                    canPrioritize={
+                      tab === "Queue" &&
+                      j.state === "queued" &&
+                      current.find((q) => q.state === "queued") !== j
+                    }
                     action={action}
                     again={
                       !locked && tab === "History"
@@ -652,7 +664,9 @@ function JobRow({
   action,
   again,
   token,
+  canPrioritize,
 }: {
+  canPrioritize: boolean;
   token: string;
   j: Job;
   action: (s: string) => void;
@@ -735,6 +749,16 @@ function JobRow({
             )}
           </small>
         </div>
+        {canPrioritize && (
+          <button
+            className="icon"
+            title="Move to front"
+            aria-label="Move to front"
+            onClick={() => cmd("first")}
+          >
+            <ArrowUpToLine />
+          </button>
+        )}
         {["downloading", "merging", "queued"].includes(s) && (
           <button
             className="icon"

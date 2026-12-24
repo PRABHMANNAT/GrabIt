@@ -28,3 +28,13 @@ def test_group_transitions(monkeypatch):
     for operation, count in (("pause", 2), ("pause", 0), ("resume", 2), ("retry", 1)):
         assert client.post("/api/queue/" + operation).json() == count
     assert [j.data["state"] for j in items] == ["queued"] * 3 + ["done", "cancelled"]
+
+
+def test_prioritize_queued_only(monkeypatch):
+    monkeypatch.setattr(main, "jobs", {})
+    a, b, c = [entry("queued") for _ in range(3)]
+    assert client.post(f"/api/jobs/{c.id}/first").is_success
+    assert main.pending() == [c, a, b]
+    c.update(state="done")
+    assert client.post(f"/api/jobs/{c.id}/first").status_code == 409
+    assert main.pending() == [a, b]
