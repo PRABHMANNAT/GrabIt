@@ -113,6 +113,9 @@ function App() {
   const recent = jobs.filter(
     (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
   );
+  const [format, setFormat] = useState("");
+  const fileType = (f: Job["files"][number]) =>
+    f.path.split(".").pop()!.toUpperCase();
   const [state, setState] = useState("");
   const [filters, setFilters] = useState(false);
   const [stars, showStars] = useState(false);
@@ -123,6 +126,9 @@ function App() {
       : tab === "History"
         ? jobs.filter(
             (j) =>
+              (locked ||
+                !format ||
+                j.files.some((f) => fileType(f) === format)) &&
               (locked || !state || j.state === state) &&
               (locked || !stars || j.favorite) &&
               (j.platform + " " + j.title + " " + j.url + " " + j.state)
@@ -457,7 +463,7 @@ function App() {
                       className="icon"
                       aria-label="History filters"
                       aria-expanded={filters}
-                      data-active={!!state}
+                      data-active={!!state || !!format}
                       onClick={() => setFilters(!filters)}
                     >
                       <ListFilter />
@@ -482,6 +488,24 @@ function App() {
                               : "All statuses",
                           }))}
                       />
+                      <Picker
+                        label="File type"
+                        icon={File}
+                        value={format}
+                        onChange={setFormat}
+                        options={[
+                          ...new Set([
+                            "",
+                            format,
+                            ...jobs.flatMap((j) => j.files.map(fileType)),
+                          ]),
+                        ]
+                          .sort()
+                          .map((value) => ({
+                            value,
+                            name: value || "All formats",
+                          }))}
+                      />
                       <small>
                         {visible.length} of {jobs.length}
                       </small>
@@ -494,7 +518,7 @@ function App() {
                   <img src="/tray.svg" alt="" />
                   <h3>
                     {tab === "History"
-                      ? query || stars || state
+                      ? query || stars || state || format
                         ? "No matching downloads"
                         : "No downloads yet"
                       : "Your queue is empty"}
