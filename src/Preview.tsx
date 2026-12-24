@@ -1,3 +1,4 @@
+import { Selection } from "./Selection";
 import { useState } from "react";
 import {
   Download,
@@ -260,6 +261,14 @@ export function Result({
                     onChange={setQuery}
                   />
                 )}
+                <Selection
+                  total={p.items.length}
+                  select={(items) => {
+                    select(items);
+                    setQuery("");
+                    filterBy("all");
+                  }}
+                />
                 {filtered.length ? (
                   <Toggle
                     box
@@ -304,7 +313,7 @@ export function Result({
                         <img src={it.thumbnail} loading="lazy" alt="" />
                       )}
                       <span>
-                        {it.title} {duration(it.duration)}
+                        {i + 1}. {it.title} {duration(it.duration)}
                       </span>
                       {!playlist && (
                         <small>
