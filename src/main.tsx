@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Convert, formats } from "./Convert";
 import { FileDetails } from "./FileDetails";
+import { sortChoices, compareJobs } from "./library";
 import { Privacy } from "./Privacy";
 import {
   api,
@@ -113,6 +114,7 @@ function App() {
   const recent = jobs.filter(
     (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
   );
+  const [order, setOrder] = useState("new");
   const [format, setFormat] = useState("");
   const fileType = (f: Job["files"][number]) =>
     f.path.split(".").pop()!.toUpperCase();
@@ -124,17 +126,19 @@ function App() {
     tab === "Queue"
       ? [...current, ...recent]
       : tab === "History"
-        ? jobs.filter(
-            (j) =>
-              (locked ||
-                !format ||
-                j.files.some((f) => fileType(f) === format)) &&
-              (locked || !state || j.state === state) &&
-              (locked || !stars || j.favorite) &&
-              (j.platform + " " + j.title + " " + j.url + " " + j.state)
-                .toLowerCase()
-                .includes(query.toLowerCase()),
-          )
+        ? jobs
+            .filter(
+              (j) =>
+                (locked ||
+                  !format ||
+                  j.files.some((f) => fileType(f) === format)) &&
+                (locked || !state || j.state === state) &&
+                (locked || !stars || j.favorite) &&
+                (j.platform + " " + j.title + " " + j.url + " " + j.state)
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+            )
+            .sort(compareJobs(locked ? "new" : order))
         : [...current, ...recent.slice(0, 3)];
   useEffect(() => {
     let active = true;
@@ -505,6 +509,13 @@ function App() {
                             value,
                             name: value || "All formats",
                           }))}
+                      />
+                      <Picker
+                        label="Sort by"
+                        icon={ListOrdered}
+                        value={order}
+                        onChange={setOrder}
+                        options={sortChoices}
                       />
                       <small>
                         {visible.length} of {jobs.length}
