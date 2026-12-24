@@ -77,7 +77,7 @@ export function Privacy({
       >
         <div className="row justify-between">
           <h2 id="privacy-heading">
-            {setup ? "Set a private PIN" : "Reveal details"}
+            {setup ? "Set a private PIN" : "Unlock all views"}
           </h2>
           <button
             type="button"
@@ -91,7 +91,7 @@ export function Privacy({
         <p>
           {setup
             ? "Choose 5–12 digits to hide titles and thumbnails on this PC."
-            : "Details hide again when you leave this view or after five minutes."}
+            : "One PIN reveals Downloads, Queue and History for five minutes. Select the eye to lock all three sooner."}
         </p>
         {field("PIN", pin, setPin)}
         {setup && field("Confirm PIN", confirm, repeat)}

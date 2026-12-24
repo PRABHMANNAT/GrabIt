@@ -225,12 +225,6 @@ nav .eye {
 .privacy input:not(:placeholder-shown) {
   letter-spacing: 0.25em;
 }
-.lockedHint {
-  align-self: start;
-  font-size: 13px;
-  min-height: 36px;
-  background: #ffffff80;
-}
 @media (max-width: 620px) {
   :root {
     --pad: 16px;

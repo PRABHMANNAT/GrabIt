@@ -59,6 +59,7 @@ function App() {
   const [prompt, ask] = useState(false);
   const [seconds, expire] = useState(0);
   const locked = protectedView !== false && !token;
+  const eyeLabel = locked ? "Unlock all views" : "Lock all views";
   const tokenRef = useRef("");
   function hide() {
     const old = tokenRef.current;
@@ -153,7 +154,7 @@ function App() {
     window.scrollTo(0, 0);
   }, [tab]);
   function nav(i: View) {
-    hide();
+    search("");
     expand(false);
     go(i);
     warn(undefined);
@@ -235,14 +236,12 @@ function App() {
             {destination("History", <History />)}
             <button
               className="eye"
-              aria-label={locked ? "Reveal details" : "Hide details"}
+              aria-label={eyeLabel}
               disabled={protectedView === undefined}
               onClick={eye}
             >
               {locked ? <EyeOff /> : <Eye />}
-              <span className="tip">
-                {locked ? "Reveal details" : "Hide details"}
-              </span>
+              <span className="tip">{eyeLabel}</span>
             </button>
           </nav>
           <button
@@ -421,12 +420,6 @@ function App() {
                     <ArrowUpRight />
                   </button>
                 </div>
-              )}
-              {locked && !inputPage && (
-                <button className="lockedHint" onClick={eye}>
-                  <EyeOff />
-                  Unlock to see details
-                </button>
               )}
               {tab === "History" && !locked && (
                 <TextField

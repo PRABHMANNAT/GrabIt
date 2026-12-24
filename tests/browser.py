@@ -193,21 +193,50 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             import secrets
 
             pin = str(100000 + secrets.randbelow(900000))
-            page.get_by_role("button", name="Hide details").click()
+            lock_all = page.get_by_role("button", name="Lock all views", exact=True)
+            unlock_all = page.get_by_role("button", name="Unlock all views", exact=True)
+            lock_all.click()
             page.get_by_label("PIN", exact=True).fill(pin)
             page.get_by_label("Confirm PIN", exact=True).fill(pin)
             page.get_by_text("Set PIN and hide", exact=True).click()
             expect(page.locator(".poster")).to_have_count(0)
-            for view in ["History", "Queue", "History"]:
+
+            def navigate(view):
                 page.get_by_role("button", name=view, exact=True).click()
-                expect(page.locator(".job h3").first).to_have_text("Hidden download")
-                page.get_by_role("button", name="Reveal details", exact=True).click()
+
+            def unlock():
+                unlock_all.click()
                 page.get_by_label("PIN", exact=True).fill(pin)
                 page.get_by_role("button", name="Unlock", exact=True).click()
-                expect(page.locator(".job h3").first).to_have_text("Me at the zoo")
+                expect(lock_all).to_be_visible()
+
+            title = page.locator(".job h3").first
+            navigate("Queue")
+            expect(title).to_have_text("Hidden download")
+            unlock()
+            for view in ["Queue", "History", "Downloads", "History"]:
+                navigate(view)
+                expect(title).to_have_text("Me at the zoo")
+                expect(lock_all).to_be_visible()
+                expect(page.get_by_role("dialog")).to_have_count(0)
+            page.get_by_role("button", name="Re-download", exact=True).first.click()
+            expect(page.locator(".poster").first).to_be_visible(timeout=120000)
+            navigate("Queue")
+            lock_all.click()
+            for view in ["Queue", "History", "Downloads"]:
+                navigate(view)
+                expect(title).to_have_text("Hidden download")
+                expect(unlock_all).to_be_visible()
+                expect(page.get_by_text("Open file", exact=True)).to_have_count(0)
+            expect(page.locator(".poster")).to_have_count(0)
+            expect(page.get_by_text("Me at the zoo", exact=True)).to_have_count(0)
+            unlock()
+            expect(page.locator(".poster").first).to_be_visible()
+            navigate("History")
+            expect(title).to_have_text("Me at the zoo")
             page.reload()
-            expect(page.locator(".job h3").first).to_have_text("Hidden download")
-            print("PIN and automatic relocking passed", flush=True)
+            expect(title).to_have_text("Hidden download")
+            print("App-wide unlock, lock and reload privacy passed", flush=True)
             browser.close()
     finally:
         server.terminate()
