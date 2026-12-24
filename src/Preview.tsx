@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Download,
+  Search,
   X,
   Film,
   LoaderCircle,
@@ -87,9 +88,16 @@ export function Result({
   const [filter, filterBy] = useState("all");
   const multi = p.items.length > 1,
     playlist = p.type === "Playlist";
+  const [query, setQuery] = useState("");
+  const term = p.url ? query.trim().toLowerCase() : "";
   const filtered = p.items.flatMap((it, i) =>
-    filter === "all" || it.kind === filter ? [i] : [],
+    (filter === "all" || it.kind === filter) &&
+    [it.title, it.author, it.kind].join(" ").toLowerCase().includes(term)
+      ? [i]
+      : [],
   );
+  const shown = new Set(filtered);
+  const chosen = selected.filter((i) => shown.has(i)).length;
   async function add() {
     if (!Number.isFinite(Number(start)) || !Number.isFinite(Number(end)))
       return setIssue({ message: "Enter times in seconds." });
@@ -229,6 +237,7 @@ export function Result({
                       }))}
                       onChange={(kind) => {
                         filterBy(kind);
+                        setQuery("");
                         select(
                           p.items.flatMap((it, i) =>
                             kind === "all" || it.kind === kind ? [i] : [],
@@ -241,22 +250,47 @@ export function Result({
                     </Toggle>
                   </div>
                 )}
-                <Toggle
-                  box
-                  mixed={
-                    selected.length > 0 && selected.length < filtered.length
-                  }
-                  checked={selected.length === filtered.length}
-                  onChange={(on) => select(on ? filtered : [])}
-                >
-                  Select all ({selected.length}/{filtered.length})
-                </Toggle>
+                {p.url && (
+                  <TextField
+                    search
+                    label="Search items"
+                    icon={Search}
+                    placeholder="Find title, author or type"
+                    value={query}
+                    onChange={setQuery}
+                  />
+                )}
+                {filtered.length ? (
+                  <Toggle
+                    box
+                    mixed={chosen > 0 && chosen < filtered.length}
+                    checked={chosen === filtered.length}
+                    onChange={(on) =>
+                      select(
+                        [
+                          ...selected.filter((i) => !shown.has(i)),
+                          ...(on ? filtered : []),
+                        ].sort((a, b) => a - b),
+                      )
+                    }
+                  >
+                    {term ? "Select matches" : "Select all"} ({chosen}/
+                    {filtered.length})
+                  </Toggle>
+                ) : (
+                  <small>No matching items</small>
+                )}
+                {selected.length > chosen && (
+                  <small>
+                    {selected.length - chosen} selected outside this search
+                  </small>
+                )}
                 <div className={playlist ? "list" : "griditems"}>
                   {p.items.map((it, i) => (
                     <Toggle
                       box
                       key={i}
-                      hidden={filter !== "all" && filter !== it.kind}
+                      hidden={!shown.has(i)}
                       checked={selected.includes(i)}
                       onChange={(on) =>
                         select(
