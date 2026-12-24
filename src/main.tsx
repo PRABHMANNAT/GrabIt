@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { Convert, formats } from "./Convert";
 import { FileDetails } from "./FileDetails";
-import { sortChoices, compareJobs } from "./library";
+import { exportHistory, sortChoices, compareJobs } from "./library";
 import { Privacy } from "./Privacy";
 import {
   api,
@@ -517,6 +517,14 @@ function App() {
                         onChange={setOrder}
                         options={sortChoices}
                       />
+                      <button
+                        className="outline"
+                        disabled={!visible.length}
+                        onClick={() => exportHistory(visible)}
+                      >
+                        <Download />
+                        Export JSON
+                      </button>
                       <small>
                         {visible.length} of {jobs.length}
                       </small>
