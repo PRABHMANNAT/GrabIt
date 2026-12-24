@@ -378,3 +378,38 @@ nav .eye {
     gap: 0;
   }
 }
+.fileDetails {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  border-top: 1px solid #4a60671a;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fileRecord {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.historyActions .moreAction svg {
+  display: block;
+}
+.historyActions button[aria-expanded="true"] {
+  background: white;
+  color: #155678;
+}
+.historyActions button {
+  padding-inline: 7px;
+}
+@media (max-width: 540px) {
+  .historyActions button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 400px) {
+  .historyActions button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}

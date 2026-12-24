@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  Ellipsis,
   Repeat2,
   EyeOff,
   Clipboard,
@@ -26,6 +27,7 @@ import {
   ListOrdered,
 } from "lucide-react";
 import { Convert, formats } from "./Convert";
+import { FileDetails } from "./FileDetails";
 import { Privacy } from "./Privacy";
 import {
   api,
@@ -499,6 +501,7 @@ function JobRow({
   action: (s: string) => void;
   again?: () => void;
 }) {
+  const [details, showDetails] = useState(false);
   const [convert, setConvert] = useState(-1);
   const { state: s } = j,
     running = ["downloading", "merging", "verifying"].includes(s);
@@ -616,6 +619,15 @@ function JobRow({
             Re-download
           </button>
           {j.files[0] && fileActions(0)}
+          <button
+            className="moreAction"
+            aria-label="File details"
+            title="File details"
+            aria-expanded={details}
+            onClick={() => showDetails(!details)}
+          >
+            <Ellipsis />
+          </button>
         </div>
       )}
       {(running || s === "paused") && (
@@ -637,6 +649,7 @@ function JobRow({
           </div>
         ),
       )}
+      {again && details && <FileDetails job={j} />}
       {again && j.files[convert] && (
         <Convert
           key={convert}

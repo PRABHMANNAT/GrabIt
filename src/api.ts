@@ -80,6 +80,8 @@ export type Job = {
       width: number;
       video?: string;
       duration?: number;
+      channels?: number;
+      sample_rate?: string;
       audio: string;
     };
   }[];

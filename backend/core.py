@@ -403,6 +403,8 @@ def probe(path):
         height=video and video.get("height"),
         width=video and video.get("width"),
         video=video and video["codec_name"],
+        channels=audio and audio.get("channels"),
+        sample_rate=audio and audio.get("sample_rate"),
         audio=audio and audio["codec_name"],
     )
 
