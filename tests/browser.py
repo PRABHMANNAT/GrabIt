@@ -74,10 +74,14 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             quality.click()
             page.get_by_role("option", name="Best quality", exact=True).click()
             workers = page.get_by_role("spinbutton", name="Simultaneous downloads")
+            expect(workers).to_have_value("5")
+            expect(page.get_by_role("spinbutton", name="Speed limit")).to_have_value(
+                "0"
+            )
             page.get_by_role("button", name="Increase Simultaneous downloads").click()
-            expect(workers).to_have_value("3")
+            expect(workers).to_have_value("6")
             workers.press("ArrowDown")
-            expect(workers).to_have_value("2")
+            expect(workers).to_have_value("5")
             page.set_viewport_size(dict(width=320, height=730))
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.screenshot(path=output / "settings-mobile.png", full_page=True)

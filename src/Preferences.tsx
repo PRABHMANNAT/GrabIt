@@ -160,7 +160,11 @@ export function Preferences({
             }}
           />
           <Stepper
-            label="Speed limit · 0 is unlimited"
+            label={
+              speed === "0"
+                ? "Speed limit · Full speed"
+                : "Speed limit · 0 is unlimited"
+            }
             unit="KiB/s"
             value={speed}
             max={1000000}

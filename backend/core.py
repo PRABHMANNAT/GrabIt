@@ -33,7 +33,7 @@ class Settings(BaseModel):
     template: str = "{platform}/{author}/{title} [{id}] {quality}"
     quality: str = Field(default="best", pattern="^(best|[1-9][0-9]{1,4})$")
     mode: Literal["max", "mp4"] = "max"
-    concurrency: int = Field(2, ge=1, le=6)
+    concurrency: int = Field(5, ge=1, le=6)
     limit: int = Field(0, ge=0, le=1000000)
 
 

@@ -10,6 +10,7 @@ from playwright.sync_api import TimeoutError as BrowserTimeout
 from playwright.sync_api import sync_playwright
 
 from .core import clean, error, probe
+from .ranges import version
 from .safety import Unsafe, validate, scan, safe_url
 from .files import Direct, client_for, extension, extensions, file_item
 from .gallery import Gallery
@@ -252,6 +253,7 @@ def enrich(item):
         ):
             r.raise_for_status()
             item["size"] = number(r.headers.get("Content-Length")) or item.get("size")
+            item["range_etag"] = version(r)
             if item["kind"] == "image":
                 p = ImageFile.Parser()
                 for i, chunk in enumerate(r.iter_content(8192)):

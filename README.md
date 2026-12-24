@@ -46,7 +46,9 @@ The PIN verifier uses a random salt and PBKDF2-HMAC-SHA256. This feature provide
 
 ## Settings and local storage
 
-The default destination is `%USERPROFILE%\Downloads\Media`. The default template is `{platform}/{author}/{title} [{id}] {quality}`. Use a local absolute path. The app cleans Windows filenames, shortens paths and preserves Unicode. Set concurrency from 1 to 6 and speed per download in KiB/s. Zero means unlimited. Changes apply to new jobs. If the preferred quality is absent, the preview defaults to Best quality.
+The default destination is `%USERPROFILE%\Downloads\Media`. The default template is `{platform}/{author}/{title} [{id}] {quality}`. Use a local absolute path. The app cleans Windows filenames, shortens paths and preserves Unicode. New installations start with **five simultaneous downloads** and **no speed limit**. Set concurrency from 1 to 6 and speed per download in KiB/s. Zero means unlimited.
+
+With the limit at zero, GrabIt requests up to eight fragments at once for supported HLS and DASH streams. Direct files of at least 8 MiB can use four parallel transfers when the server advertises byte ranges and a strong ETag. Each piece resumes independently. Assembly can temporarily require another file’s worth of free space. If the server ignores ranges or changes the file version, GrabIt discards the pieces and downloads one fresh copy. A manual rate limit restores single-stream transfers. Speed depends on the source, connection and disk. Changes apply to new jobs. If the preferred quality is absent, the preview defaults to Best quality.
 
 SQLite history, signed media links, temporary work and site sessions live under `%LOCALAPPDATA%\LinkFetcher`. Keep this directory private. Sessions are plaintext files protected by your Windows account permissions. Keep your account password out of the app.
 
@@ -80,11 +82,12 @@ $env:Path = "$PWD\.tools\node;$env:Path"
 .\.tools\node\npm.cmd run build
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tests\transfer.py
+.\.venv\Scripts\python.exe tests\speed.py
 .\.venv\Scripts\python.exe tests\browser.py
 ```
 
 Run `npm run build:web` to build the Vercel companion in `web-dist`. The Windows build goes into `dist`. The frontend uses React, TypeScript, Vite and Tailwind. The local API uses FastAPI, SQLite and server-sent events.
 
-Use the project Node directory on PATH when building manually. The last two tests need internet. The browser test uses a separate profile on 127.0.0.1 port 18762. See [verification notes](TESTING.md) for live coverage.
+Use the project Node directory on PATH when building manually. The last three tests need internet. The browser test uses a separate profile on 127.0.0.1 port 18762. See [verification notes](TESTING.md) for live coverage.
 
 FastAPI serves the Vite build from dist. API calls changing state need the X-Local header set to 1. POST /api/inspect accepts a URL, section and optional scope. POST /api/jobs accepts a preview key, zero-based indices and options. Job lists and SSE are at /api/jobs and /api/jobs/events. POST to /api/jobs/{id}/pause, resume, cancel, retry, open or folder. Settings support GET and PUT. Health uses GET /api/health and updates use POST /api/engines/update.

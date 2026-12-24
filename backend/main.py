@@ -248,6 +248,7 @@ def inspect(req: Link):
                         "body",
                         "source",
                         "headers",
+                        "range_etag",
                         "thumbnail",
                         "pages",
                         "still",

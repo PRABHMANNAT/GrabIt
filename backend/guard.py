@@ -137,7 +137,7 @@ class Relay(BaseHTTPRequestHandler):
                     if not ready:
                         break
                     for sock in ready:
-                        chunk = sock.recv(65536)
+                        chunk = sock.recv(256 * 1024)
                         if not chunk:
                             return
                         (

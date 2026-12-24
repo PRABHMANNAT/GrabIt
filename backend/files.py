@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from .core import platform
+from .ranges import BLOCK, parallel, version
 from .safety import safe_prefix, safe_response, validate
 from .guard import check, domain, session
 from .video import cookiefile, transform
@@ -82,6 +83,9 @@ def transfer(job, item, stem="source", index=0, count=1):
         headers["If-Range"] = tag.read_text()
     source = item.get("source", url)
     headers["Referer"] = urlsplit(source).scheme + "://" + urlsplit(source).netloc + "/"
+    if not offset and parallel(job, item, target, headers, client_for, index, count):
+        validate(target)
+        return target
     with (
         client_for(source) as s,
         s.get(url, stream=True, timeout=25, headers=headers) as r,
@@ -103,7 +107,7 @@ def transfer(job, item, stem="source", index=0, count=1):
         limit = job.data["settings"]["limit"] * 1024
         written = 0
         with partial.open("ab" if offset else "wb") as f:
-            for chunk in r.iter_content(min(limit or 65536, 65536)):
+            for chunk in r.iter_content(min(limit, 65536) if limit else BLOCK):
                 job.ensure()
                 if not (offset or written):
                     safe_prefix(chunk)
@@ -217,7 +221,11 @@ class Direct:
             if ext not in extensions:
                 return None
             item = file_item(
-                url, url, ext, size=int(r.headers.get("Content-Length") or 0)
+                url,
+                url,
+                ext,
+                size=int(r.headers.get("Content-Length") or 0),
+                range_etag=version(r),
             )
             if item["kind"] in ("video", "audio"):
                 media_info(item, r)

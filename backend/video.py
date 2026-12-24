@@ -169,9 +169,12 @@ def video_item(info, url):
 
 def transform(job, path):
     opts = job.data["opts"]
-    stats = probe(path)
     audio = opts["audio"]
     cut = opts["start"] or opts["end"]
+    if not audio and not cut and opts["mode"] == "max":
+        # The publishing step probes the unchanged file before releasing it.
+        return path
+    stats = probe(path)
     mp4 = opts["mode"] == "mp4" and not audio and stats["video"]
     if not (audio or cut or mp4):
         return path
@@ -229,6 +232,13 @@ def transform(job, path):
             args += ["-movflags", "+faststart"]
     job.run([*args, str(target)])
     return target
+
+
+def transfer_flags(limit):
+    if limit:
+        # Multiple concurrent fragments would each get their own rate allowance.
+        return ["--limit-rate", f"{limit}K"]
+    return ["--concurrent-fragments", "8", "--buffer-size", "256K", "--resize-buffer"]
 
 
 class Video:
@@ -307,12 +317,9 @@ class Video:
                 "output.txt",
                 "--no-simulate",
             ]
-            if not job.data["settings"]["limit"]:
-                args += ["--concurrent-fragments", "4"]
+            args += transfer_flags(job.data["settings"]["limit"])
             if item.get("slide"):
                 args += ["--yes-playlist", "--playlist-items", str(item["slide"])]
-            if job.data["settings"]["limit"]:
-                args += ["--limit-rate", str(job.data["settings"]["limit"]) + "K"]
             sub = opts["subtitle"]
             if sub and sub in item["subs"]:
                 args += [
