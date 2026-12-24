@@ -1,10 +1,12 @@
 """Only reprocess files issued by the local publisher."""
 
 from pathlib import Path
+
 from fastapi import HTTPException
+
 from .core import inside, newjob
 from .files import convert_image
-from .safety import MEDIA, IMAGES, validate, scan
+from .safety import IMAGES, MEDIA, scan, validate
 from .video import transform
 
 
@@ -31,6 +33,15 @@ def conversion(source, index, opts):
             else stats.get("video") and opts.mode != "max"
         )
     )
+    if opts.quality != "best":
+        height = int(opts.quality)
+        if (
+            opts.audio
+            or is_image
+            or height not in (144, 240, 360, 480, 720, 1080, 1440, 2160)
+            or height >= (stats.get("height") or 0)
+        ):
+            raise HTTPException(400, "Choose a smaller video resolution.")
     if (
         not valid
         or (stats.get("duration") and opts.start >= stats["duration"])
@@ -38,18 +49,18 @@ def conversion(source, index, opts):
     ):
         raise HTTPException(400, "Choose a supported output format and clip range.")
     item = data["item"]
-    converted = dict(
-        engine="convert",
-        id=item["id"],
-        platform=item["platform"],
-        title=item["title"],
-        author=item.get("author"),
-        url=item.get("source", item["url"]),
-        kind="image" if is_image else "video" if stats.get("video") else "audio",
-        audio=bool(stats.get("audio")),
-        local_path=str(path),
-        local_root=data["settings"]["folder"],
-    )
+    converted = {
+        "engine": "convert",
+        "id": item["id"],
+        "platform": item["platform"],
+        "title": item["title"],
+        "author": item.get("author"),
+        "url": item.get("source", item["url"]),
+        "kind": "image" if is_image else "video" if stats.get("video") else "audio",
+        "audio": bool(stats.get("audio")),
+        "local_path": str(path),
+        "local_root": data["settings"]["folder"],
+    }
     return newjob(converted, opts.model_dump())
 
 

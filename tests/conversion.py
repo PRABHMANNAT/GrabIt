@@ -1,16 +1,22 @@
 """Run the full local conversion queue against a CC0 video in an isolated profile."""
 
-import os, sys, tempfile, time, hashlib, secrets
+import hashlib
+import os
+import secrets
+import sys
+import tempfile
+import time
 from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 url = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
 with tempfile.TemporaryDirectory() as tmp:
     os.environ["FETCH_HOME"] = str(Path(tmp) / "profile")
-    from backend.core import db, save, Settings
-    from backend.main import HOST, app
     from backend import privacy
+    from backend.core import Settings, db, save
+    from backend.main import HOST, app
 
     save("settings", Settings(folder=str(Path(tmp) / "downloads")).model_dump())
     with TestClient(app, base_url="http://" + HOST, headers={"x-local": "1"}) as c:
@@ -30,8 +36,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 time.sleep(0.15)
             raise TimeoutError(key)
 
-        key = post("inspect", dict(url=url))["key"]
-        source = post("jobs", dict(key=key, indices=[0]))[0]
+        key = post("inspect", {"url": url})["key"]
+        source = post("jobs", {"key": key, "indices": [0]})[0]
         original = wait(source)
         path = Path(original["path"])
         digest = hashlib.sha256(path.read_bytes()).digest()
@@ -41,6 +47,16 @@ with tempfile.TemporaryDirectory() as tmp:
             == 404
         )
         assert c.post("/api/" + route, json={"mode": "exe"}).status_code == 422
+        assert (
+            c.post("/api/" + route, json={"mode": "mp4", "quality": "720"}).status_code
+            == 400
+        )
+        smaller = wait(post(route, {"mode": "mp4", "quality": "360"}))
+        assert (
+            smaller["stats"]["height"] == 360
+            and smaller["stats"]["width"] == 640
+            and smaller["stats"]["audio"]
+        )
         outputs = {}
         for fmt in (
             "mp4",
@@ -57,9 +73,9 @@ with tempfile.TemporaryDirectory() as tmp:
         ):
             video = fmt in ("mp4", "mov", "webm", "mkv", "mute")
             options = (
-                dict(mode="mp4" if fmt == "mute" else fmt, mute=fmt == "mute")
+                {"mode": "mp4" if fmt == "mute" else fmt, "mute": fmt == "mute"}
                 if video
-                else dict(audio=fmt, bitrate=128)
+                else {"audio": fmt, "bitrate": 128}
             )
             outputs[fmt] = post(
                 route,

@@ -529,10 +529,10 @@ small,
   padding: 0 9px;
   min-height: 42px;
 }
-.job button:not(.icon) {
+.job button:not(.icon, .primary, .surface, .switchControl) {
   background: white;
 }
-.job button:hover {
+.job button:not(.primary):hover {
   background: #e7ecf0;
 }
 .close {

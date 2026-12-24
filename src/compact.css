@@ -355,7 +355,8 @@ nav .eye {
   flex: 1 1 160px;
   min-width: 0;
 }
-.conversionFields .primary {
+.job .conversionFields .primary {
+  padding-inline: 16px;
   margin-left: auto;
   min-height: 38px;
   justify-content: center;
@@ -458,4 +459,36 @@ nav .eye {
 .historySearch button:is([aria-expanded="true"], [data-active="true"]) {
   background: #fff;
   color: #035373;
+}
+.conversion .extras summary {
+  font-size: 13px;
+  cursor: pointer;
+}
+.conversion .extras summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.conversion .extras[open] summary::after {
+  content: "−";
+}
+.job .conversionFields .switchControl {
+  min-height: 38px;
+  padding: 0;
+}
+@media (max-width: 620px) {
+  .conversionFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .job .conversionFields .primary {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .historySearch .textField input {
+    font-size: 13px;
+  }
+  .historySearch .textField {
+    padding-inline: 9px;
+  }
 }

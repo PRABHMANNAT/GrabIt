@@ -200,6 +200,54 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             expect(page.locator(".job")).to_have_count(0)
             page.get_by_role("button", name="Clear Search history").click()
             expect(page.locator(".job")).to_have_count(2)
+            row.get_by_role("button", name="Convert", exact=True).click()
+            expect(row.get_by_role("combobox", name="Convert to")).to_be_visible()
+            row.get_by_role("combobox", name="Output size").click()
+            page.get_by_role("option", name="144p").click()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.screenshot(path=output / "convert-phone.png", full_page=True)
+            convert = row.get_by_role("button", name="Convert copy")
+            assert convert.evaluate(
+                "el => getComputedStyle(el).backgroundColor === 'rgb(8, 9, 10)'"
+            )
+            convert.click()
+            expect(row.locator(".jobInfo")).to_contain_text("144 ·", timeout=60000)
+            expect(row.locator(".jobInfo")).to_contain_text("MP4")
+            row.get_by_label("File details").click()
+            row.get_by_role("button", name="Favorite", exact=True).click()
+            expect(row.get_by_role("button", name="Unfavorite")).to_be_visible()
+            page.get_by_label("Favorites only").click()
+            expect(page.locator(".job")).to_have_count(1)
+            row.get_by_text("Archive", exact=True).click()
+            expect(page.locator(".job")).to_have_count(0)
+            page.get_by_label("History filters").click()
+            page.get_by_role("button", name="View archive").click()
+            expect(row).to_be_visible()
+            row.get_by_label("File details").click()
+            row.get_by_text("Restore", exact=True).click()
+            expect(page.locator(".job")).to_have_count(0)
+            page.get_by_role("button", name="Back to history").click()
+            page.get_by_label("Favorites only").click()
+            expect(page.locator(".job")).to_have_count(3)
+            page.get_by_role("combobox", name="File type").click()
+            page.get_by_role("option", name="MP4", exact=True).click()
+            expect(page.locator(".job")).to_have_count(1)
+            with page.expect_download() as export:
+                page.get_by_role("button", name="Export JSON").click()
+            import json
+
+            records = json.loads(export.value.path().read_text())
+            assert (
+                len(records) == 1
+                and "path" not in records[0]["files"][0]
+                and "url" not in records[0]
+            )
+            page.get_by_role("combobox", name="File type").click()
+            page.get_by_role("option", name="All formats").click()
+            page.get_by_label("History filters").click()
+            print(
+                "History conversion, favorites, archive and export passed", flush=True
+            )
             if os.getenv("TEST_CAROUSEL"):
                 page.get_by_role("button", name="Downloads", exact=True).click()
                 expect(
@@ -271,6 +319,34 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             page.reload()
             expect(title).to_have_text("Hidden download")
             print("App-wide unlock, lock and reload privacy passed", flush=True)
+            unlock()
+            navigate("Downloads")
+            # Simulate the browser's link drag payload, including a duplicate.
+            flower = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            box.evaluate(
+                """(el,url)=>{
+                const data=new DataTransfer()
+                data.setData("text/uri-list",[url,url,url+"?copy=2"].join("\\r\\n"))
+                el.dispatchEvent(new DragEvent("drop",{dataTransfer:data,bubbles:true,cancelable:true}))
+            }""",
+                flower,
+            )
+            batch = page.get_by_role("button", name="Queue all selected")
+            expect(batch).to_be_enabled(timeout=60000)
+            expect(page.locator(".result")).to_have_count(2)
+            first = page.locator(".result").first
+            first.get_by_role("combobox", name="Container").click()
+            page.get_by_role("option", name="Matroska MKV").click()
+            first.get_by_text("File name", exact=True).click()
+            first.get_by_label("Name without extension", exact=True).fill("Flower test")
+            batch.click()
+            expect(page.locator(".result")).to_have_count(0)
+            navigate("Queue")
+            expect(page.get_by_text("Open file", exact=True)).to_have_count(
+                5, timeout=90000
+            )
+            expect(page.locator(".job").filter(has_text="MKV")).to_have_count(1)
+            print("Drop, deduplication and mixed-format batch passed", flush=True)
             browser.close()
     finally:
         server.terminate()

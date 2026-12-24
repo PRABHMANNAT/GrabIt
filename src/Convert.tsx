@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Layers, Repeat2 } from "lucide-react";
+import { Layers, Repeat2, MonitorPlay } from "lucide-react";
 import { api, type Job, type Problem } from "./api";
 import {
   Picker,
@@ -39,6 +39,10 @@ export function Convert({
     choices = formats(file);
   const [start, setStart] = useState(""),
     [end, setEnd] = useState("");
+  const [height, setHeight] = useState("best");
+  const sizes = [2160, 1440, 1080, 720, 480, 360, 240, 144].filter(
+    (n) => n < (file.stats?.height || 0),
+  );
   const [target, setTarget] = useState(choices[0].value);
   const [rate, setRate] = useState("0"),
     [mute, setMute] = useState(false),
@@ -62,6 +66,7 @@ export function Convert({
         {
           mode: audio || image ? "max" : target,
           audio,
+          quality: audio ? "best" : height,
           start: Number(start),
           end: Number(end),
           image,
@@ -92,6 +97,18 @@ export function Convert({
           options={choices}
           onChange={setTarget}
         />
+        {!audio && sizes.length > 0 && (
+          <Picker
+            label="Output size"
+            icon={MonitorPlay}
+            value={height}
+            onChange={setHeight}
+            options={[
+              { value: "best", name: "Original size" },
+              ...sizes.map((n) => ({ value: String(n), name: n + "p" })),
+            ]}
+          />
+        )}
         <Bitrate audio={audio} value={rate} onChange={setRate} />
         {!audio && file.stats?.audio && (
           <Toggle checked={mute} onChange={setMute}>

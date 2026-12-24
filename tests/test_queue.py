@@ -1,19 +1,20 @@
 from fastapi.testclient import TestClient
+
 from backend import main
-from backend.core import newjob, Options
+from backend.core import Options, newjob
 
 client = TestClient(main.app, base_url="http://" + main.HOST, headers={"x-local": "1"})
 
 
 def entry(state):
     j = newjob(
-        dict(
-            id="1",
-            platform="Example",
-            title="Media",
-            url="https://example.org/test.mp4",
-            engine="direct",
-        ),
+        {
+            "id": "1",
+            "platform": "Example",
+            "title": "Media",
+            "url": "https://example.org/test.mp4",
+            "engine": "direct",
+        },
         Options().model_dump(),
     )
     j.update(state=state)

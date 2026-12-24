@@ -75,6 +75,12 @@ function App() {
     tokenRef.current = "";
     reveal("");
     search("");
+    showStars(false);
+    showArchive(false);
+    setState("");
+    setFormat("");
+    setFilters(false);
+    setOrder("new");
     ask(false);
     if (old) {
       setJobs([]);
@@ -547,7 +553,7 @@ function App() {
                       search
                       icon={Search}
                       label="Search history"
-                      placeholder="Search by title, site or status"
+                      placeholder="Search history"
                       value={query}
                       onChange={search}
                     />
@@ -669,7 +675,7 @@ function App() {
               ) : (
                 visible.map((j) => (
                   <JobRow
-                    key={j.id}
+                    key={j.id + (locked ? "-hidden" : "-visible")}
                     j={
                       locked
                         ? {

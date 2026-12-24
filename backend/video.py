@@ -215,6 +215,12 @@ def transform(job, path):
         "-i",
         str(path),
     ]
+    resize = job.data["item"].get("engine") == "convert" and opts["quality"] != "best"
+    if resize:
+        height = int(opts["quality"])
+        if height >= (stats.get("height") or 0):
+            raise ValueError("Source resolution changed")
+        args += ["-vf", f"scale=-2:{height}"]
     if cut:
         args += ["-ss", str(opts["start"])]
         if opts["end"]:
@@ -228,7 +234,7 @@ def transform(job, path):
         if audio in ("mp3", "m4a", "opus") and opts.get("bitrate"):
             args += ["-b:a", f"{opts['bitrate']}k"]
     elif mode == "webm":
-        if not cut and stats["video"] == "vp9":
+        if not resize and not cut and stats["video"] == "vp9":
             args += ["-c:v", "copy"]
         else:
             args += [
@@ -244,10 +250,10 @@ def transform(job, path):
                 "0",
             ]
         args += ["-c:a", "copy" if not cut and stats["audio"] == "opus" else "libopus"]
-    elif mode in ("mkv", "max") and not cut:
+    elif mode in ("mkv", "max") and not cut and not resize:
         args += ["-map", "0:V:0", "-map", "0:a:0?", "-c", "copy"]
     else:
-        if cut or stats["video"] != "h264":
+        if resize or cut or stats["video"] != "h264":
             args += [
                 "-c:v",
                 "libx264",

@@ -34,9 +34,37 @@ Select the eye in the toolbar. On a new installation, set your own 5–12 digit 
 
 The PIN verifier uses a random salt and PBKDF2-HMAC-SHA256. This feature provides screen privacy. Anyone with access to your Windows account can still read files and local data. Use Windows account security and disk encryption for stronger protection.
 
+## Convert a download
+
+Choose **Container** in the preview to set a video format before downloading. **Download as** switches to audio extraction when an audio stream is available. Use **More options** for trimming, removing audio, or stripping source tags and chapters. Set a custom name under **File name** without the extension.
+
+Already saved a file? In **History**, select **Convert** (the two arrows on narrow screens), choose an output and select **Convert copy**. The app reads the existing file on disk and queues a separate copy in the current download folder. The source must still be in its recorded location. The converter accepts completed app downloads only. **Re-download** inspects the website again.
+
+| Output | Available choices |
+| --- | --- |
+| Video | MP4 and MOV use H.264 and AAC. WebM uses VP9 and Opus. MKV copies the main streams when no trimming or resizing is needed. |
+| Audio | Original codec, MP3, M4A, Opus, PCM WAV or FLAC. Choose a target bitrate for MP3, M4A and Opus. |
+| Still images | JPEG with a white background, PNG or WebP. Keep the original for animated files. |
+
+**Output size** offers the source size and smaller heights. FFprobe verifies the saved resolution. Converting to a lossless format cannot restore detail lost in the original. Encoding can take time and use considerable CPU. Progress follows the encoded timestamps when duration is known. Resume restarts an interrupted conversion.
+
+<details>
+<summary>See the converter on a phone-width screen</summary>
+
+![The History conversion controls with MP4 and a 144p output size selected](docs/convert-phone.png)
+
+</details>
+
+## Manage several downloads
+
+- Drop web links into the paste box or paste one per line. Configure each preview and use **Queue all selected**. Review the count in each preview. Searching a playlist or gallery preserves selections outside the search. **Select by number** replaces the selection with entries such as `1, 3-6, 9`.
+- In **Queue**, move a waiting item to the front, pause or resume the group, or retry failed jobs. Active jobs finish before a priority item takes their slot.
+- In **History**, open the three dots for technical details, copy actions, favorites and archiving. Archive keeps files on disk and removes finished entries from the main list. Under **History filters**, select **View archive** to restore them. Recorded sizes and stream details may be unavailable for older files.
+- Filter by status or saved format, sort by date, title or size, and export matching records to JSON. Exports include titles and technical details. File paths and source URLs are omitted. Treat copied links as private because some include access tokens.
+
 ## Download options
 
-- Video uses yt-dlp and Deno with matching EJS scripts. Best quality uses the highest reported non-upscaled height and a matching audio stream where available. Max quality keeps the source codecs. Most compatible copies H.264/AAC when possible and converts other codecs to MP4. Exact heights can differ on vertical videos. No resolution is synthesized. Estimates refer to the source streams before conversion.
+- Video uses yt-dlp and Deno with matching EJS scripts. Best quality uses the highest reported non-upscaled height and a matching audio stream where available. Max quality keeps the source codecs. Most compatible copies H.264/AAC when possible and converts other codecs to MP4. Exact heights can differ on vertical videos. Source quality choices come from the inspected streams. Estimates refer to the source streams before conversion.
 - More options offers time cuts in seconds, subtitles and thumbnail files when available. Original audio copies the source codec. Cuts made by stream copy can follow packet boundaries. Encoding a large file can take longer than downloading it.
 - For playlists paste the playlist URL. A watch URL with a list parameter downloads the individual video. The first playable item supplies the shared quality menu. Other entries are checked at download time and fail individually if the exact height is missing.
 - Instagram accepts a post, Reel, story, highlight, profile URL or @username. Choose profile picture, stories, highlights or posts after inspecting a profile. Gallery results are limited to the first 500 files. When gallery access requires a session the public video extractor can still return public video slides. It may omit photos.
@@ -83,11 +111,14 @@ $env:Path = "$PWD\.tools\node;$env:Path"
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tests\transfer.py
 .\.venv\Scripts\python.exe tests\speed.py
+.\.venv\Scripts\python.exe tests\conversion.py
 .\.venv\Scripts\python.exe tests\browser.py
 ```
 
 Run `npm run build:web` to build the Vercel companion in `web-dist`. The Windows build goes into `dist`. The frontend uses React, TypeScript, Vite and Tailwind. The local API uses FastAPI, SQLite and server-sent events.
 
-Use the project Node directory on PATH when building manually. The last three tests need internet. The browser test uses a separate profile on 127.0.0.1 port 18762. See [verification notes](TESTING.md) for live coverage.
+Use the project Node directory on PATH when building manually. The last four tests need internet. The browser test uses a separate profile on 127.0.0.1 port 18762. See [verification notes](TESTING.md) for live coverage.
 
 FastAPI serves the Vite build from dist. API calls changing state need the X-Local header set to 1. POST /api/inspect accepts a URL, section and optional scope. POST /api/jobs accepts a preview key, zero-based indices and options. Job lists and SSE are at /api/jobs and /api/jobs/events. POST to /api/jobs/{id}/pause, resume, cancel, retry, open or folder. Settings support GET and PUT. Health uses GET /api/health and updates use POST /api/engines/update.
+
+For local conversion, send a JSON options object to `POST /api/library/{id}/convert?index=0`. The index refers to a published file. For example, `{"mode":"mp4","quality":"360"}` creates a 360p copy of a larger video. Use `{"audio":"mp3","bitrate":192}` for MP3. A configured PIN requires an active reveal token. The response is the new queue ID.

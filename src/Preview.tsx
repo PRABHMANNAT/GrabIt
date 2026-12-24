@@ -91,6 +91,11 @@ export function Result({
   const [filter, filterBy] = useState("all");
   const multi = p.items.length > 1,
     playlist = p.type === "Playlist";
+  const mediaOptions =
+    (item?.engine === "video" ||
+      (item?.engine === "direct" && !!item.formats)) &&
+    (!multi || playlist) &&
+    p.type !== "Website";
   const [query, setQuery] = useState("");
   const term = p.url ? query.trim().toLowerCase() : "";
   const filtered = p.items.flatMap((it, i) =>
@@ -113,10 +118,10 @@ export function Result({
         key: p.key,
         indices: selected,
         options: {
-          quality: audio ? "best" : quality,
+          quality: audio || !mediaOptions ? "best" : quality,
           mode,
           audio,
-          filename: !multi || archive ? filename : "",
+          filename: p.url && (!multi || archive) ? filename : "",
           image,
           strip_tags: strip,
           mute: !audio && mute,
@@ -338,145 +343,152 @@ export function Result({
                 </div>
               </>
             )}
-            {(item.engine === "video" ||
-              (item.engine === "direct" && item.formats)) &&
-              (!multi || playlist) &&
-              p.type !== "Website" && (
-                <>
-                  <div className="row wrap options">
-                    {!audio && item.kind === "video" && (
-                      <>
-                        <Picker
-                          label="Quality"
-                          icon={MonitorPlay}
-                          value={quality}
-                          onChange={setQuality}
-                          options={[
-                            {
-                              value: "best",
-                              name: "Best quality",
-                              detail: fs[0]
-                                ? fs[0].height + "p · Highest available"
-                                : "Highest available",
-                            },
-                            ...fs.map((f) => ({
-                              value: String(f.height),
-                              name: f.height + "p",
-                              detail: [
-                                f.fps && f.fps + " fps",
-                                f.hdr,
-                                f.codec?.split(".")[0],
-                                f.size ? "~" + bytes(f.size) : null,
-                              ]
-                                .filter(Boolean)
-                                .join(" · "),
-                            })),
-                          ]}
-                        />
-                        <Picker
-                          label="Container"
-                          icon={Layers}
-                          value={mode}
-                          onChange={setMode}
-                          options={containers}
-                        />
-                      </>
-                    )}
-                    {item.audio && (
+            {!mediaOptions &&
+              selected.some((i) => p.items[i].kind === "video") && (
+                <Picker
+                  label="Video container"
+                  icon={Layers}
+                  options={containers}
+                  value={mode}
+                  onChange={setMode}
+                />
+              )}
+            {mediaOptions && (
+              <>
+                <div className="row wrap options">
+                  {!audio && item.kind === "video" && (
+                    <>
                       <Picker
-                        label="Download as"
-                        icon={FileDown}
-                        value={audio}
-                        onChange={setAudio}
+                        label="Quality"
+                        icon={MonitorPlay}
+                        value={quality}
+                        onChange={setQuality}
                         options={[
                           {
-                            value: "",
-                            name:
-                              item.kind === "audio"
-                                ? "Source file"
-                                : mute
-                                  ? "Silent video"
-                                  : "Video with audio",
+                            value: "best",
+                            name: "Best quality",
+                            detail: fs[0]
+                              ? fs[0].height + "p · Highest available"
+                              : "Highest available",
                           },
-                          ...audioFormats,
+                          ...fs.map((f) => ({
+                            value: String(f.height),
+                            name: f.height + "p",
+                            detail: [
+                              f.fps && f.fps + " fps",
+                              f.hdr,
+                              f.codec?.split(".")[0],
+                              f.size ? "~" + bytes(f.size) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · "),
+                          })),
+                        ]}
+                      />
+                      <Picker
+                        label="Container"
+                        icon={Layers}
+                        value={mode}
+                        onChange={setMode}
+                        options={containers}
+                      />
+                    </>
+                  )}
+                  {item.audio && (
+                    <Picker
+                      label="Download as"
+                      icon={FileDown}
+                      value={audio}
+                      onChange={setAudio}
+                      options={[
+                        {
+                          value: "",
+                          name:
+                            item.kind === "audio"
+                              ? "Source file"
+                              : mute
+                                ? "Silent video"
+                                : "Video with audio",
+                        },
+                        ...audioFormats,
+                      ]}
+                    />
+                  )}
+                  <Bitrate audio={audio} value={rate} onChange={setRate} />
+                </div>
+                {playlist && (
+                  <small>
+                    Choices reflect the first video. Unavailable resolutions
+                    fail individually.
+                  </small>
+                )}
+                <details className="extras">
+                  <summary>
+                    <SlidersHorizontal />
+                    More options
+                    <ChevronDown />
+                  </summary>
+                  <div className="trimFields">
+                    <Toggle checked={strip} onChange={setStrip}>
+                      Remove tags and chapters
+                    </Toggle>
+                    {item.audio && item.kind === "video" && !audio && (
+                      <Toggle checked={mute} onChange={setMute}>
+                        Remove audio
+                      </Toggle>
+                    )}
+                    <Stepper
+                      decimal
+                      label="Start"
+                      value={start}
+                      onChange={setStart}
+                      unit="sec"
+                    />
+                    <Stepper
+                      decimal
+                      label="End"
+                      value={end}
+                      onChange={setEnd}
+                      placeholder="End"
+                      unit="sec"
+                    />
+                    {Object.keys(item.subs).length > 0 && (
+                      <Picker
+                        label="Subtitles"
+                        icon={Subtitles}
+                        value={subtitle}
+                        onChange={setSub}
+                        options={[
+                          { value: "", name: "None" },
+                          ...Object.entries(item.subs).map(
+                            ([lang, source]) => ({
+                              value: lang,
+                              name: lang,
+                              detail:
+                                source === "automatic_captions"
+                                  ? "Auto-generated"
+                                  : undefined,
+                            }),
+                          ),
                         ]}
                       />
                     )}
-                    <Bitrate audio={audio} value={rate} onChange={setRate} />
-                  </div>
-                  {playlist && (
-                    <small>
-                      Choices reflect the first video. Unavailable resolutions
-                      fail individually.
-                    </small>
-                  )}
-                  <details className="extras">
-                    <summary>
-                      <SlidersHorizontal />
-                      More options
-                      <ChevronDown />
-                    </summary>
-                    <div className="trimFields">
-                      <Toggle checked={strip} onChange={setStrip}>
-                        Remove tags and chapters
+                    {item.thumbnail && item.engine === "video" && (
+                      <Toggle checked={thumbnail} onChange={setThumb}>
+                        Save thumbnail
                       </Toggle>
-                      {item.audio && item.kind === "video" && !audio && (
-                        <Toggle checked={mute} onChange={setMute}>
-                          Remove audio
-                        </Toggle>
-                      )}
-                      <Stepper
-                        decimal
-                        label="Start"
-                        value={start}
-                        onChange={setStart}
-                        unit="sec"
-                      />
-                      <Stepper
-                        decimal
-                        label="End"
-                        value={end}
-                        onChange={setEnd}
-                        placeholder="End"
-                        unit="sec"
-                      />
-                      {Object.keys(item.subs).length > 0 && (
-                        <Picker
-                          label="Subtitles"
-                          icon={Subtitles}
-                          value={subtitle}
-                          onChange={setSub}
-                          options={[
-                            { value: "", name: "None" },
-                            ...Object.entries(item.subs).map(
-                              ([lang, source]) => ({
-                                value: lang,
-                                name: lang,
-                                detail:
-                                  source === "automatic_captions"
-                                    ? "Auto-generated"
-                                    : undefined,
-                              }),
-                            ),
-                          ]}
-                        />
-                      )}
-                      {item.thumbnail && item.engine === "video" && (
-                        <Toggle checked={thumbnail} onChange={setThumb}>
-                          Save thumbnail
-                        </Toggle>
-                      )}
-                    </div>
-                    <ClipPresets
-                      duration={playlist ? undefined : item.duration}
-                      change={(a, b) => {
-                        setStart(a);
-                        setEnd(b);
-                      }}
-                    />
-                  </details>
-                </>
-              )}
+                    )}
+                  </div>
+                  <ClipPresets
+                    duration={playlist ? undefined : item.duration}
+                    change={(a, b) => {
+                      setStart(a);
+                      setEnd(b);
+                    }}
+                  />
+                </details>
+              </>
+            )}
             {item.platform.includes(".") &&
               (p.type === "Website" || item.engine !== "direct") && (
                 <button
@@ -498,7 +510,7 @@ export function Result({
                 ]}
               />
             )}
-            {(!multi || archive) && (
+            {p.url && (!multi || archive) && (
               <details className="extras">
                 <summary>
                   <FileDown /> {filename || "File name"} <ChevronDown />

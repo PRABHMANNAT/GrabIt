@@ -95,7 +95,7 @@ def job_view(j, private=False):
         "conversion": (
             d["opts"]["audio"] or d["opts"].get("image") or d["opts"]["mode"]
         )
-        if item["engine"] == "convert"
+        if item.get("engine") == "convert"
         else None,
         "quality": d["opts"]["audio"] or d["opts"]["quality"],
     }
