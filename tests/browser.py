@@ -44,6 +44,18 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             browser = pw.chromium.launch()
             page = browser.new_page(has_touch=True)
             page.on("pageerror", lambda exc: print("PAGE ERROR", exc))
+            for name in ("Queue", "History", "Settings"):
+                page.goto(url + "#view=" + name.lower())
+                if name == "Settings":
+                    expect(
+                        page.get_by_role("combobox", name="Default quality")
+                    ).to_be_visible()
+                else:
+                    expect(
+                        page.get_by_role("heading", name=name, exact=True)
+                    ).to_be_visible()
+                assert "#" not in page.url
+                page.goto("about:blank")
             page.goto(url)
             for width in [1440, 1215, 1024, 768, 390, 320]:
                 page.set_viewport_size(

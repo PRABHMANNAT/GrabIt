@@ -55,10 +55,10 @@ import "./controls.css";
 import "./compact.css";
 
 document.title = NAME;
-// The companion sends only a draft in the fragment. Inspection needs a local click.
-const draft =
-  new URLSearchParams(location.hash.slice(1)).get("links")?.slice(0, 32768) ||
-  "";
+// A fragment can prefill links or select a view. It never starts work or unlocks a session.
+const handoff = new URLSearchParams(location.hash.slice(1));
+const draft = handoff.get("links")?.slice(0, 32768) || "";
+const requestedView = draft ? null : handoff.get("view");
 if (location.hash) window.history.replaceState(null, "", location.pathname);
 type View = "Downloads" | "Queue" | "History";
 const reloadKey = "privacy.reload";
@@ -83,7 +83,13 @@ function takeReload(): { tab: View; token: string } {
 }
 const reload = takeReload();
 function App() {
-  const [tab, go] = useState<View>(reload.tab);
+  const [tab, go] = useState<View>(
+    requestedView === "history"
+      ? "History"
+      : requestedView === "queue"
+        ? "Queue"
+        : reload.tab,
+  );
   const [choosing, setChoosing] = useState(false);
   const [folderSaved, setFolderSaved] = useState(false);
   useEffect(() => {
@@ -107,7 +113,7 @@ function App() {
       setChoosing(false);
     }
   }
-  const [prefs, expand] = useState(false);
+  const [prefs, expand] = useState(requestedView === "settings");
   const [protectedView, protect] = useState<boolean>();
   const [token, reveal] = useState("");
   const [prompt, ask] = useState(false);

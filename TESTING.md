@@ -21,6 +21,10 @@ The README screenshots use a disposable profile with the MDN flower clip and the
 
 Set `TEST_SCREENSHOT=1` to capture a workspace example in `.testbrowser/workspace.png`. Check that paths and visible history are safe to share before publishing any screenshot. Live tests depend on network access.
 
+## Web companion
+
+Build with `npm run build:web`, then run `.venv\Scripts\python tests\companion.py` to check the compiled site on loopback. Pass `--production` to test the public URL. The test checks six guide images, desktop and phone layouts, app shortcuts, duplicate removal, drag and drop, and blocked file types. It verifies that preparing a draft makes no API calls. The Windows browser suite checks that the three shortcuts open the requested local views.
+
 ## Live media
 
 | Input | Observed result |

@@ -17,7 +17,7 @@ You’ll need 64-bit Windows 11, an internet connection, Microsoft Defender Anti
 
 **Using the keyboard?** Use `Shift+Enter` between links and `Enter` to inspect them. With one preview ready and the paste box empty, press `Enter` again to download.
 
-The [web companion](https://grabit-prabhmannat.vercel.app) prepares links for the Windows app. With GrabIt running on the same PC, select **Open GrabIt**, review the links and press `Enter`. The handoff URL can contain private links. Downloads, conversions, site sessions and history stay on the PC.
+The [web companion](https://grabit-prabhmannat.vercel.app) prepares links for the Windows app. With GrabIt running on the same PC, select **Open GrabIt**, review the links and press `Enter`. Use the toolbar shortcuts to open **Queue**, **History** or **Settings** on the same PC. The **Windows guide** lets you browse and enlarge the six screenshots without installing the app. The handoff URL can contain private links. Downloads, conversions, site sessions and history stay on the PC.
 
 ## What’s new
 
