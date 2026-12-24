@@ -26,7 +26,9 @@ The companion uses a URL fragment for the handoff. It never requests your PIN or
 
 This is a standalone repository. It uses its own port, virtual environment, built frontend, settings, history and session files. It does not install a service or expose a LAN listener. Phone-width support is a responsive layout on the same PC.
 
-The toolbar switches between Downloads, Queue and History. The link field expands for multiple lines. Select the folder and quality row below the paste box to expand settings in place. **Files and naming**, **Site sessions** and **Engine health** open independently.
+The toolbar switches between Downloads, Queue and History. The link field expands for multiple lines. Click the folder name below the paste box to choose a download location in Windows. Selecting a folder saves it for future downloads and conversions. Cancel leaves the current location unchanged. Existing files and queued jobs keep their original locations. The filename template can still create subfolders inside the chosen folder.
+
+Select the quality and sliders button beside the folder to expand settings in place. Under **Files and naming**, use **Browse** or type a local path and choose **Save settings**. For files directly in the chosen folder use a template such as `{title} [{id}] {quality}`. **Files and naming**, **Site sessions** and **Engine health** open independently.
 
 ## Hide details
 

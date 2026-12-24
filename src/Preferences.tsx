@@ -24,6 +24,23 @@ export function Preferences({
   const [s, set] = useState(value),
     [err, warn] = useState<Problem>(),
     [saved, note] = useState("");
+  const [choosing, setChoosing] = useState(false);
+  useEffect(() => {
+    set((draft) => ({ ...draft, folder: value.folder }));
+  }, [value.folder]);
+  async function browse() {
+    setChoosing(true);
+    warn(undefined);
+    note("");
+    try {
+      const { folder } = await api("settings/browse", {});
+      if (folder) set((draft) => ({ ...draft, folder }));
+    } catch (e) {
+      warn(e as Problem);
+    } finally {
+      setChoosing(false);
+    }
+  }
   const [site, domain] = useState("instagram.com"),
     [sites, sitesSet] = useState<string[]>([]);
   const [concurrency, workers] = useState(String(value.concurrency)),
@@ -107,12 +124,23 @@ export function Preferences({
             Files and naming
             <ChevronDown />
           </summary>
-          <TextField
-            label="Download folder"
-            icon={FolderOpen}
-            value={s.folder}
-            onChange={(folder) => edit({ folder })}
-          />
+          <div className="folderField">
+            <TextField
+              label="Download folder"
+              icon={FolderOpen}
+              value={s.folder}
+              onChange={(folder) => edit({ folder })}
+            />
+            <button
+              className="outline"
+              type="button"
+              disabled={choosing}
+              onClick={browse}
+            >
+              <FolderOpen />
+              {choosing ? "Choosing…" : "Browse"}
+            </button>
+          </div>
           <TextField
             label="Filename template"
             icon={Braces}
@@ -175,7 +203,7 @@ export function Preferences({
             }}
           />
         </div>
-        <button className="primary">
+        <button className="primary" disabled={choosing}>
           <Save />
           Save settings
         </button>

@@ -1,18 +1,21 @@
 import re
 import subprocess
+import sys
+import tempfile
 import threading
 import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 
-from .core import DATA, ROOT, Settings, clean, save
+from .core import DATA, ROOT, Settings, clean, lock, save, settings
 from .guard import belongs
 
 router = APIRouter()
 sessions = DATA / "sessions"
 sessions.mkdir(exist_ok=True)
 updating = threading.Lock()
+choosing = threading.Lock()
 
 
 @router.put("/api/settings")
@@ -45,10 +48,52 @@ def apply_settings(value: Settings):
         raise HTTPException(400, "Check template fields and folder separators.")
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        # A directory can exist but still deny saving new files.
+        with tempfile.NamedTemporaryFile(dir=folder, prefix=".write-check-"):
+            pass
     except OSError:
-        raise HTTPException(400, "Cannot create this folder.")
+        raise HTTPException(
+            400, "Cannot write to this folder. Choose a writable location."
+        )
     save("settings", value.model_dump())
     return value
+
+
+def choose_folder(initial):
+    # Tk needs its own event loop. Keep the server responsive while the user browses.
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(Path(__file__).with_name("choose_folder.py")),
+                initial,
+            ],
+            capture_output=True,
+            timeout=300,
+            check=True,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise HTTPException(
+            503, "Could not open the folder picker. Enter the path in Files and naming."
+        ) from None
+    return result.stdout.decode("utf-8") or None
+
+
+@router.post("/api/settings/browse")
+def browse(save_location: bool = False):
+    if not choosing.acquire(blocking=False):
+        raise HTTPException(409, "A folder picker is already open.")
+    try:
+        folder = choose_folder(settings()["folder"])
+        if not folder or not save_location:
+            return {"folder": folder}
+        # Read again after the dialog closes so other settings stay intact.
+        with lock:
+            return apply_settings(Settings(**{**settings(), "folder": folder}))
+    finally:
+        choosing.release()
 
 
 def sitefile(site):

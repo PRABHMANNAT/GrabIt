@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
-from backend.core import Settings
+from backend import preferences
+from backend.core import Options, Settings, newjob
 from backend.files import client_for
 from backend.main import HOST, app
 from backend.preferences import sessions
@@ -42,4 +43,37 @@ def test_settings(tmp_path):
             "/api/settings", json={**data, "folder": r"\\server\share"}
         ).status_code
         == 400
+    )
+
+
+def test_choose_download_location(monkeypatch, tmp_path):
+    old = tmp_path / "current"
+    next_folder = tmp_path / "New folder"
+    initial = Settings(folder=str(old), quality="720", limit=500).model_dump()
+    client.put("/api/settings", json=initial).raise_for_status()
+    job = newjob({"kind": "video"}, Options().model_dump())
+    path = "/api/settings/browse"
+    quick = path + "?save_location=true"
+    monkeypatch.setattr(preferences, "choose_folder", lambda start: None)
+    assert client.post(quick).json() == {"folder": None}
+    assert client.get("/api/settings").json() == initial
+    monkeypatch.setattr(preferences, "choose_folder", lambda start: str(next_folder))
+    assert client.post(path).json() == {"folder": str(next_folder)}
+    assert client.get("/api/settings").json() == initial
+    expected = {**initial, "folder": str(next_folder)}
+    assert client.post(quick).json() == expected
+    assert client.get("/api/settings").json() == expected
+    assert job.data["settings"]["folder"] == str(old)
+    assert (
+        newjob({"kind": "video"}, Options().model_dump()).data["settings"] == expected
+    )
+    monkeypatch.setattr(
+        preferences, "choose_folder", lambda start: str(preferences.DATA)
+    )
+    assert client.post(quick).status_code == 400
+    assert client.get("/api/settings").json() == expected
+    with preferences.choosing:
+        assert client.post(quick).status_code == 409
+    assert (
+        client.post(quick, headers={"origin": "https://example.com"}).status_code == 403
     )

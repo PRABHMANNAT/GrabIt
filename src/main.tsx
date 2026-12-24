@@ -19,6 +19,7 @@ import {
   Download,
   ArrowUpRight,
   Folder,
+  Pencil,
   SlidersHorizontal,
   ChevronDown,
   X,
@@ -83,6 +84,29 @@ function takeReload(): { tab: View; token: string } {
 const reload = takeReload();
 function App() {
   const [tab, go] = useState<View>(reload.tab);
+  const [choosing, setChoosing] = useState(false);
+  const [folderSaved, setFolderSaved] = useState(false);
+  useEffect(() => {
+    if (!folderSaved) return;
+    const timer = setTimeout(() => setFolderSaved(false), 3000);
+    return () => clearTimeout(timer);
+  }, [folderSaved]);
+  async function chooseFolder() {
+    setChoosing(true);
+    setFolderSaved(false);
+    warn(undefined);
+    try {
+      const picked = await api("settings/browse?save_location=true", {});
+      if (picked.folder) {
+        configure(picked);
+        setFolderSaved(true);
+      }
+    } catch (e) {
+      warn(e as Problem);
+    } finally {
+      setChoosing(false);
+    }
+  }
   const [prefs, expand] = useState(false);
   const [protectedView, protect] = useState<boolean>();
   const [token, reveal] = useState("");
@@ -471,28 +495,53 @@ function App() {
                   </label>
                   {settings && (
                     <>
-                      <button
-                        className="defaults"
-                        aria-expanded={prefs}
-                        aria-label="Download settings"
-                        onClick={() => expand(!prefs)}
-                      >
-                        <Folder />
-                        <span className="location">
-                          {settings.folder
-                            .split(/[\\/]/)
-                            .filter(Boolean)
-                            .slice(-2)
-                            .join(" / ")}
-                        </span>
-                        <span className="defaultQuality">
-                          {settings.quality === "best"
-                            ? "Best quality"
-                            : settings.quality + "p"}
-                        </span>
-                        <SlidersHorizontal className="adjust" />
-                        <ChevronDown />
-                      </button>
+                      <div className="destinationRow">
+                        <button
+                          type="button"
+                          className="defaults destinationButton"
+                          title={
+                            "Change download location · " + settings.folder
+                          }
+                          aria-label="Change download location"
+                          disabled={choosing}
+                          onClick={chooseFolder}
+                        >
+                          {choosing ? (
+                            <LoaderCircle className="animate-spin" />
+                          ) : (
+                            <Folder />
+                          )}
+                          <span className="location">
+                            {choosing
+                              ? "Choosing folder…"
+                              : settings.folder
+                                  .split(/[\\/]/)
+                                  .filter(Boolean)
+                                  .slice(-2)
+                                  .join(" / ")}
+                          </span>
+                          <Pencil className="editLocation" />
+                        </button>
+                        <button
+                          className="defaults"
+                          aria-expanded={prefs}
+                          aria-label="Download settings"
+                          onClick={() => expand(!prefs)}
+                        >
+                          <span className="defaultQuality">
+                            {settings.quality === "best"
+                              ? "Best quality"
+                              : settings.quality + "p"}
+                          </span>
+                          <SlidersHorizontal className="adjust" />
+                          <ChevronDown />
+                        </button>
+                      </div>
+                      {folderSaved && (
+                        <small role="status" className="locationSaved">
+                          Location saved for new downloads.
+                        </small>
+                      )}
                       {prefs && (
                         <Preferences value={settings} onSave={configure} />
                       )}

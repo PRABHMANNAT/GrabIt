@@ -16,7 +16,7 @@ output = root / ".testbrowser"
 output.mkdir(exist_ok=True)
 url = "http://127.0.0.1:18762"
 with tempfile.TemporaryDirectory(dir=output) as temp:
-    os.environ["FETCH_HOME"] = temp
+    os.environ["FETCH_HOME"] = str(Path(temp) / "profile")
     from backend.core import Settings, db, save
 
     save("settings", Settings(folder=str(output / "Downloads" / "Media")).model_dump())
@@ -73,6 +73,22 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
                 field.fill("https://example.com/one\nhttps://example.com/two")
                 assert bar.bounding_box()["height"] > compact
                 field.fill("")
+            page.set_viewport_size(dict(width=1440, height=850))
+            page.get_by_role("button", name="Download settings", exact=True).click()
+            destination = page.get_by_role("button", name="Change download location")
+            expect(destination).to_be_visible()
+            page.get_by_text("Files and naming", exact=True).click()
+            expect(
+                page.get_by_role("button", name="Browse", exact=True)
+            ).to_be_visible()
+            new_folder = Path(temp) / "Saved media"
+            page.get_by_label("Download folder", exact=True).fill(str(new_folder))
+            page.set_viewport_size(dict(width=320, height=730))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.get_by_text("Save settings", exact=True).click()
+            expect(destination).to_contain_text("Saved media")
+            page.reload()
+            expect(destination).to_contain_text("Saved media")
             page.set_viewport_size(dict(width=1440, height=850))
             page.get_by_role("button", name="Download settings", exact=True).click()
             page.get_by_text("Engine health", exact=True).click()
@@ -161,6 +177,7 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
                 )
                 page.screenshot(path=output / f"{width}-finished.png", full_page=True)
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert any(file.is_file() for file in new_folder.rglob("*"))
                 print("Download finished", width, flush=True)
                 if width == 1440 and os.getenv("TEST_SCREENSHOT"):
                     page.set_viewport_size(dict(width=1260, height=710))
