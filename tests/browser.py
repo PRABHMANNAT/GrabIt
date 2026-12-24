@@ -45,12 +45,27 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             page = browser.new_page(has_touch=True)
             page.on("pageerror", lambda exc: print("PAGE ERROR", exc))
             page.goto(url)
-            for width in [1440, 1024, 768, 390, 320]:
-                page.set_viewport_size(dict(width=width, height=880))
+            for width in [1440, 1215, 1024, 768, 390, 320]:
+                page.set_viewport_size(
+                    dict(width=width, height=732 if width == 1215 else 880)
+                )
                 page.wait_for_timeout(500)
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.screenshot(path=output / f"{width}.png")
-                assert page.locator(".toolbar").bounding_box()["height"] <= 54
+                toolbar = page.locator(".toolbar").bounding_box()
+                assert toolbar["height"] <= 54 and 10 <= toolbar["y"] <= 36
+                assert abs(toolbar["x"] + toolbar["width"] / 2 - width / 2) < 1
+                for view in ["Queue", "History", "Downloads"]:
+                    page.get_by_role("button", name=view, exact=True).click()
+                    panel = page.locator(".workspace").bounding_box()
+                    assert page.locator(".toolbar").bounding_box() == toolbar
+                    assert abs(panel["x"] - toolbar["x"]) < 1
+                    assert abs(panel["width"] - toolbar["width"]) < 1
+                    assert 10 <= panel["y"] - toolbar["y"] - toolbar["height"] <= 14
+                    if view == "Queue":
+                        page.screenshot(
+                            path=output / f"{width}-queue.png", animations="disabled"
+                        )
                 bar = page.locator(".paste")
                 compact = bar.bounding_box()["height"]
                 assert compact <= 54

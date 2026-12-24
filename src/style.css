@@ -41,16 +41,16 @@ body::before {
     linear-gradient(125deg, #e0ebf0, #eee8e3 65%, #e2e5ed);
 }
 #root {
-  padding: clamp(28px, 7vh, 94px) 4vw;
+  padding: clamp(20px, 3.5vh, 36px) 4vw;
   min-height: 100dvh;
   display: grid;
-  align-items: center;
+  align-items: start;
 }
 .glass {
   width: 100%;
   max-width: 1060px;
   min-width: 0;
-  margin: auto;
+  margin-inline: auto;
 }
 .toolbar,
 .paste {
@@ -619,7 +619,6 @@ pre {
 @media (max-width: 850px) {
   #root {
     padding: 24px 4vw;
-    align-items: start;
   }
   .split {
     grid-template-columns: minmax(0, 1fr);

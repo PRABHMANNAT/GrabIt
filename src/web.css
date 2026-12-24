@@ -1,4 +1,5 @@
 .companion {
+  align-self: center;
   max-width: 670px;
   display: grid;
   gap: 12px;

@@ -11,7 +11,7 @@
 
 ## Browser checks
 
-The light-only workspace passed live Chromium runs at 1440 and 390 pixels, including a pasted URL, thumbnail loading, Enter and button submission, SSE completion, a duplicate warning, settings save, history filtering and blocked-local-address feedback. The empty layout was also checked at 1024, 768 and 320 pixels. The launcher was verified on the normal local address, separate from the automated browser profile.
+The light-only workspace passed live Chromium runs at 1440 and 390 pixels, including a pasted URL, thumbnail loading, Enter and button submission, SSE completion, a duplicate warning, settings save, history filtering and blocked-local-address feedback. Layout checks at 1440, 1215, 1024, 768, 390 and 320 pixels verify that the toolbar stays centered near the top and the panels line up below it across Downloads, Queue and History. The launcher was verified on the normal local address, separate from the automated browser profile.
 
 The browser tests configure a random PIN in a disposable profile. They check that a single PIN unlock persists across Downloads, Queue and History, that the toolbar eye locks all views together and that reloading restores privacy. The custom control checks cover keyboard selection and focus return in quality menus, touch opening, audio mode changes, number steppers, thumbnail toggling, clearing history search, and the settings layout at 320 pixels. The optional Instagram check uses the public carousel below to exercise touch selection, the partial selection indicator, ZIP switching, keyboard select-all and disabling download when nothing is selected. Set `TEST_CAROUSEL=1` when running `tests/browser.py` to include it.
 
