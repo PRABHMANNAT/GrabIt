@@ -180,17 +180,16 @@ def transform(job, path):
         return path
     if not stats["video"] and not audio:
         audio = "original"
-    ext = {
-        "m4a": "m4a",
-        "mp3": "mp3",
-        "original": {
+    encoders = {"original": "copy", "mp3": "libmp3lame", "m4a": "aac", "flac": "flac"}
+    ext = audio or ("mkv" if mode == "max" else mode)
+    if audio == "original":
+        ext = {
             "aac": "m4a",
             "opus": "opus",
             "mp3": "mp3",
             "vorbis": "ogg",
             "flac": "flac",
-        }.get(stats["audio"], "mka"),
-    }.get(audio, mode if mode != "max" else "mkv")
+        }.get(stats["audio"], "mka")
     target = job.work / ("converted." + ext)
     args = [
         "ffmpeg",
@@ -211,7 +210,7 @@ def transform(job, path):
         args += [
             "-vn",
             "-c:a",
-            {"original": "copy", "mp3": "libmp3lame", "m4a": "aac"}[audio],
+            encoders[audio],
         ]
     elif mode == "webm":
         if not cut and stats["video"] == "vp9":

@@ -30,6 +30,17 @@ export const containers: Choice[] = [
   { value: "mov", name: "QuickTime MOV", detail: "H.264 video · AAC audio" },
 ];
 
+export const audioFormats: Choice[] = [
+  {
+    value: "original",
+    name: "Original audio",
+    detail: "Audio only · Keep source codec",
+  },
+  { value: "m4a", name: "M4A audio", detail: "Audio only · AAC" },
+  { value: "mp3", name: "MP3 audio", detail: "Audio only · MP3" },
+  { value: "flac", name: "FLAC audio", detail: "Lossless compression" },
+];
+
 export function Picker({
   label,
   value,

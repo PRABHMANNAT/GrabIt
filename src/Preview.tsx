@@ -13,7 +13,7 @@ import {
   ChevronDown,
   SlidersHorizontal,
 } from "lucide-react";
-import { Picker, Stepper, Toggle, containers } from "./Controls";
+import { Picker, Stepper, Toggle, containers, audioFormats } from "./Controls";
 import {
   api,
   bytes,
@@ -328,21 +328,7 @@ export function Result({
                                 ? "Source file"
                                 : "Video with audio",
                           },
-                          {
-                            value: "original",
-                            name: "Original audio",
-                            detail: "Audio only · Keep source codec",
-                          },
-                          {
-                            value: "m4a",
-                            name: "M4A audio",
-                            detail: "Audio only · AAC",
-                          },
-                          {
-                            value: "mp3",
-                            name: "MP3 audio",
-                            detail: "Audio only · MP3",
-                          },
+                          ...audioFormats,
                         ]}
                       />
                     )}
