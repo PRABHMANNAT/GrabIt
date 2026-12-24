@@ -45,6 +45,7 @@ class Options(BaseModel):
     mode: VideoMode = "max"
     audio: Literal["", "original", "m4a", "mp3", "flac", "wav", "opus"] = ""
     bitrate: Literal[0, 96, 128, 192, 256, 320] = 0
+    filename: str = Field("", max_length=140)
     image: Literal["", "jpg", "png", "webp"] = ""
     strip_tags: bool = False
     mute: bool = False
@@ -110,7 +111,7 @@ def inside(root, p):
     return p
 
 
-def destination(settings, meta, ext):
+def destination(settings, meta, ext, filename=""):
     root = Path(settings["folder"]).resolve()
     template = settings["template"].replace("\\", "/")
     parts = template.split("/")
@@ -124,6 +125,8 @@ def destination(settings, meta, ext):
         clean(re.sub(r"\{(\w+)\}", replace, p), 40 if i < len(parts) - 1 else 140)
         for i, p in enumerate(parts)
     ]
+    if filename.strip():
+        names[-1] = clean(filename, 140)
     while units(str(root.joinpath(*names))) > 221:
         i = max(range(len(names)), key=lambda i: units(names[i]))
         if units(names[i]) <= 8:
@@ -443,7 +446,12 @@ def publish(job, paths):
                 raise ValueError("Verify video failed")
             if not (stats["video"] or stats["audio"]):
                 raise ValueError("Verify streams failed")
-        dest = destination(job.data["settings"], {**item, "quality": quality}, ext)
+        dest = destination(
+            job.data["settings"],
+            {**item, "quality": quality},
+            ext,
+            job.data["opts"].get("filename", ""),
+        )
         with lock:
             candidate = dest
             n = 1

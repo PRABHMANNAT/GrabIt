@@ -20,6 +20,7 @@ import {
   containers,
   audioFormats,
   imageFormats,
+  TextField,
   Bitrate,
 } from "./Controls";
 import {
@@ -68,6 +69,7 @@ export function Result({
       : "best",
   );
   const [mode, setMode] = useState(settings?.mode || "max");
+  const [filename, setFilename] = useState("");
   const [image, setImage] = useState("");
   const [strip, setStrip] = useState(false);
   const [mute, setMute] = useState(false);
@@ -99,6 +101,7 @@ export function Result({
           quality: audio ? "best" : quality,
           mode,
           audio,
+          filename: !multi || archive ? filename : "",
           image,
           strip_tags: strip,
           mute: !audio && mute,
@@ -438,6 +441,20 @@ export function Result({
                   ...imageFormats,
                 ]}
               />
+            )}
+            {(!multi || archive) && (
+              <details className="extras">
+                <summary>
+                  <FileDown /> {filename || "File name"} <ChevronDown />
+                </summary>
+                <TextField
+                  icon={FileDown}
+                  label="Name without extension"
+                  value={filename}
+                  onChange={(s) => setFilename(s.slice(0, 140))}
+                  placeholder="Use filename template"
+                />
+              </details>
             )}
             {issue && <Alert error={issue} />}
             <button
