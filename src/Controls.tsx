@@ -31,6 +31,7 @@ export const containers: Choice[] = [
 ];
 
 export const audioFormats: Choice[] = [
+  { value: "wav", name: "WAV audio", detail: "Uncompressed · 16-bit PCM" },
   {
     value: "original",
     name: "Original audio",

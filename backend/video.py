@@ -180,7 +180,13 @@ def transform(job, path):
         return path
     if not stats["video"] and not audio:
         audio = "original"
-    encoders = {"original": "copy", "mp3": "libmp3lame", "m4a": "aac", "flac": "flac"}
+    encoders = {
+        "wav": "pcm_s16le",
+        "original": "copy",
+        "mp3": "libmp3lame",
+        "m4a": "aac",
+        "flac": "flac",
+    }
     ext = audio or ("mkv" if mode == "max" else mode)
     if audio == "original":
         ext = {

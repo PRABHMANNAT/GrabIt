@@ -43,7 +43,7 @@ class Settings(BaseModel):
 class Options(BaseModel):
     quality: str = Field(default="best", pattern="^(best|[1-9][0-9]{1,4})$")
     mode: VideoMode = "max"
-    audio: Literal["", "original", "m4a", "mp3", "flac"] = ""
+    audio: Literal["", "original", "m4a", "mp3", "flac", "wav"] = ""
     subtitle: str = ""
     thumbnail: bool = False
     start: float = Field(0, ge=0, le=604800)
