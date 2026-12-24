@@ -183,7 +183,7 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
                 expect(row.locator("time")).to_be_visible()
                 expect(row.locator(".jobInfo")).to_contain_text("320 × 240")
                 if width == 1215:
-                    assert row.bounding_box()["height"] <= 75
+                    assert row.bounding_box()["height"] <= 58
                 actions = [
                     row.get_by_role("button", name=label, exact=True)
                     for label in ("Re-download", "Open file", "Open folder")
