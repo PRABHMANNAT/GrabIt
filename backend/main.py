@@ -31,6 +31,7 @@ from .core import (
     publish,
     settings,
 )
+from .convert import convert, conversion
 from . import privacy
 from .safety import Unsafe, safe_url
 from .files import Direct
@@ -102,9 +103,12 @@ def job_view(j, private=False):
 def run(job):
     try:
         item = job.data["item"]
-        safe_url(item["url"])
-        throttle(item["url"])
-        paths = adapters[item["engine"]].download(job)
+        if item["engine"] == "convert":
+            paths = convert(job)
+        else:
+            safe_url(item["url"])
+            throttle(item["url"])
+            paths = adapters[item["engine"]].download(job)
         job.ensure()
         job.update(state="verifying", speed=None, eta=None)
         files = publish(job, paths)
@@ -341,6 +345,16 @@ def create(req: Add):
             jobs[j.id] = j
             ids.append(j.id)
         return ids
+
+
+@app.post("/api/library/{key}/convert")
+def convert_file(key: str, req: Request, options: Options, index: int = 0):
+    with lock:
+        if not privacy.revealed(req):
+            raise HTTPException(403, "Unlock History to convert files.")
+        job = conversion(jobs.get(key), index, options)
+        jobs[job.id] = job
+        return job.id
 
 
 def listing(private=False):

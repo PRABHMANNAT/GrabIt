@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  Repeat2,
   EyeOff,
   Clipboard,
   CornerDownLeft,
@@ -24,6 +25,7 @@ import {
   File,
   ListOrdered,
 } from "lucide-react";
+import { Convert, formats } from "./Convert";
 import { Privacy } from "./Privacy";
 import {
   api,
@@ -466,6 +468,7 @@ function App() {
                           }
                         : j
                     }
+                    token={token}
                     action={action}
                     again={
                       !locked && tab === "History"
@@ -489,11 +492,14 @@ function JobRow({
   j,
   action,
   again,
+  token,
 }: {
+  token: string;
   j: Job;
   action: (s: string) => void;
   again?: () => void;
 }) {
+  const [convert, setConvert] = useState(-1);
   const { state: s } = j,
     running = ["downloading", "merging", "verifying"].includes(s);
   const cmd = (name: string) => action("jobs/" + j.id + "/" + name);
@@ -509,6 +515,18 @@ function JobRow({
   };
   const fileActions = (index: number) => (
     <>
+      {again && formats(j.files[index]).length > 0 && (
+        <button
+          className="convertAction"
+          aria-label="Convert"
+          title="Convert"
+          aria-expanded={convert === index}
+          onClick={() => setConvert(convert === index ? -1 : index)}
+        >
+          <Repeat2 />
+          <span>Convert</span>
+        </button>
+      )}
       <button onClick={() => cmd("open?index=" + index)}>
         <File /> Open file
       </button>
@@ -615,6 +633,15 @@ function JobRow({
             {fileActions(i)}
           </div>
         ),
+      )}
+      {again && j.files[convert] && (
+        <Convert
+          key={convert}
+          job={j}
+          token={token}
+          index={convert}
+          close={() => setConvert(-1)}
+        />
       )}
     </article>
   );

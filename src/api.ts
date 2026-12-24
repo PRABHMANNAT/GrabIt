@@ -73,7 +73,7 @@ export type Job = {
   created: number;
   files: {
     path: string;
-    stats?: { height: number; width: number; audio: string };
+    stats?: { height: number; width: number; video?: string; audio: string };
   }[];
   error?: Problem;
 };

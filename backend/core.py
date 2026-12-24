@@ -139,6 +139,11 @@ def destination(settings, meta, ext, filename=""):
 
 RULES = [
     (
+        "conversion source missing",
+        "The original file is unavailable",
+        "Restore the file or download it again.",
+    ),
+    (
         "animated image",
         "This image has multiple frames",
         "Choose the original image to keep all frames.",

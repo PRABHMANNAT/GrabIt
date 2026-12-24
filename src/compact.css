@@ -338,3 +338,43 @@ nav .eye {
     gap: 3px;
   }
 }
+.conversion {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid #4a606720;
+  padding: 10px 3px;
+}
+.conversionFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 18px;
+}
+.conversionFields .control {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.conversionFields .primary {
+  margin-left: auto;
+  min-height: 38px;
+  justify-content: center;
+}
+@media (max-width: 500px) {
+  .convertAction span {
+    display: none;
+  }
+  .historyActions .convertAction svg {
+    display: block;
+  }
+  .historyActions button {
+    font-size: 11px;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .historyActions button {
+    padding-inline: 1px;
+    gap: 0;
+  }
+}
