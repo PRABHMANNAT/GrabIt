@@ -181,6 +181,7 @@ def transform(job, path):
     if not stats["video"] and not audio:
         audio = "original"
     encoders = {
+        "opus": "libopus",
         "wav": "pcm_s16le",
         "original": "copy",
         "mp3": "libmp3lame",
