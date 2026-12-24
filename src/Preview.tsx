@@ -67,6 +67,7 @@ export function Result({
       : "best",
   );
   const [mode, setMode] = useState(settings?.mode || "max");
+  const [mute, setMute] = useState(false);
   const [rate, setRate] = useState("0");
   const [audio, setAudio] = useState("");
   const [subtitle, setSub] = useState("");
@@ -95,6 +96,7 @@ export function Result({
           quality: audio ? "best" : quality,
           mode,
           audio,
+          mute: !audio && mute,
           bitrate: Number(rate),
           subtitle,
           thumbnail,
@@ -335,7 +337,9 @@ export function Result({
                             name:
                               item.kind === "audio"
                                 ? "Source file"
-                                : "Video with audio",
+                                : mute
+                                  ? "Silent video"
+                                  : "Video with audio",
                           },
                           ...audioFormats,
                         ]}
@@ -356,6 +360,11 @@ export function Result({
                       <ChevronDown />
                     </summary>
                     <div className="trimFields">
+                      {item.audio && item.kind === "video" && !audio && (
+                        <Toggle checked={mute} onChange={setMute}>
+                          Remove audio
+                        </Toggle>
+                      )}
                       <Stepper
                         decimal
                         label="Start"

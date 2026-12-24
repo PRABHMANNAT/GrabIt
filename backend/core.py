@@ -45,6 +45,7 @@ class Options(BaseModel):
     mode: VideoMode = "max"
     audio: Literal["", "original", "m4a", "mp3", "flac", "wav", "opus"] = ""
     bitrate: Literal[0, 96, 128, 192, 256, 320] = 0
+    mute: bool = False
     subtitle: str = ""
     thumbnail: bool = False
     start: float = Field(0, ge=0, le=604800)
@@ -423,7 +424,10 @@ def publish(job, paths):
             stats = probe(path)
             if stats["height"]:
                 quality = str(stats["height"]) + "p"
-                if item.get("audio") and not stats["audio"]:
+                if job.data["opts"].get("mute"):
+                    if stats["audio"]:
+                        raise ValueError("Verify muted video failed")
+                elif item.get("audio") and not stats["audio"]:
                     raise ValueError("Missing audio")
                 requested = job.data["opts"]["quality"]
                 if requested != "best" and int(requested) != stats["height"]:

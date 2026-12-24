@@ -171,7 +171,7 @@ def transform(job, path):
     opts = job.data["opts"]
     audio = opts["audio"]
     cut = opts["start"] or opts["end"]
-    if not audio and not cut and opts["mode"] == "max":
+    if not opts.get("mute") and not audio and not cut and opts["mode"] == "max":
         # The publishing step probes the unchanged file before releasing it.
         return path
     stats = probe(path)
@@ -238,7 +238,7 @@ def transform(job, path):
                 "0",
             ]
         args += ["-c:a", "copy" if not cut and stats["audio"] == "opus" else "libopus"]
-    elif mode == "mkv" and not cut:
+    elif mode in ("mkv", "max") and not cut:
         args += ["-map", "0:V:0", "-map", "0:a:0?", "-c", "copy"]
     else:
         if cut or stats["video"] != "h264":
@@ -257,6 +257,8 @@ def transform(job, path):
         args += ["-c:a", "aac" if cut or stats["audio"] != "aac" else "copy"]
         if mode in ("mp4", "mov"):
             args += ["-movflags", "+faststart"]
+    if opts.get("mute") and not audio:
+        args += ["-an"]
     job.run([*args, str(target)])
     return target
 
