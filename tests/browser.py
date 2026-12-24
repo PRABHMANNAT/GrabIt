@@ -1,0 +1,210 @@
+"""Live browser test on a separate loopback port with an isolated profile."""
+
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+output = root / ".testbrowser"
+output.mkdir(exist_ok=True)
+url = "http://127.0.0.1:18762"
+with tempfile.TemporaryDirectory(dir=output) as temp:
+    os.environ["FETCH_HOME"] = temp
+    from backend.core import Settings, db, save
+
+    save("settings", Settings(folder=str(output / "Downloads" / "Media")).model_dump())
+    db.close()
+    server = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import backend.core as core,uvicorn; core.HOST='127.0.0.1:18762'; uvicorn.run('backend.main:app',host='127.0.0.1',port=18762,access_log=False)",
+        ],
+        cwd=root,
+    )
+    try:
+        for i in range(30):
+            time.sleep(0.25)
+            if server.poll() is not None:
+                raise RuntimeError("Server failed to start")
+            try:
+                with urllib.request.urlopen(url + "/api/health") as r:
+                    if b"yt-dlp" in r.read():
+                        break
+            except OSError:
+                pass
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page(has_touch=True)
+            page.on("pageerror", lambda exc: print("PAGE ERROR", exc))
+            page.goto(url)
+            for width in [1440, 1024, 768, 390, 320]:
+                page.set_viewport_size(dict(width=width, height=880))
+                page.wait_for_timeout(500)
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.screenshot(path=output / f"{width}.png")
+                assert page.locator(".toolbar").bounding_box()["height"] <= 54
+                bar = page.locator(".paste")
+                compact = bar.bounding_box()["height"]
+                assert compact <= 54
+                field = page.get_by_role("textbox", name="Media links")
+                field.fill("https://example.com/one\nhttps://example.com/two")
+                assert bar.bounding_box()["height"] > compact
+                field.fill("")
+            page.set_viewport_size(dict(width=1440, height=850))
+            page.get_by_role("button", name="Download settings", exact=True).click()
+            page.get_by_text("Engine health", exact=True).click()
+            expect(page.get_by_text("yt-dlp", exact=True)).to_be_visible(timeout=15000)
+            quality = page.get_by_role("combobox", name="Default quality")
+            quality.click()
+            expect(page.get_by_role("option", name="1080p")).to_be_visible()
+            page.wait_for_timeout(230)
+            page.screenshot(path=output / "quality-settings.png")
+            page.keyboard.press("ArrowDown")
+            expect(page.get_by_role("option", name="4320p")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(quality).to_have_text("4320p")
+            quality.click()
+            page.get_by_role("option", name="Best quality", exact=True).click()
+            workers = page.get_by_role("spinbutton", name="Simultaneous downloads")
+            page.get_by_role("button", name="Increase Simultaneous downloads").click()
+            expect(workers).to_have_value("3")
+            workers.press("ArrowDown")
+            expect(workers).to_have_value("2")
+            page.set_viewport_size(dict(width=320, height=730))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.screenshot(path=output / "settings-mobile.png", full_page=True)
+            page.set_viewport_size(dict(width=1440, height=850))
+            page.get_by_text("Save settings").click()
+            expect(page.get_by_role("status")).to_contain_text("Settings saved")
+            page.wait_for_timeout(300)
+            page.screenshot(path=output / "settings.png", full_page=True)
+            page.get_by_role("button", name="Downloads", exact=True).click()
+            for width in [1440, 390]:
+                page.set_viewport_size(dict(width=width, height=850))
+                box = page.get_by_role("textbox", name="Media links")
+                box.fill("http://127.0.0.1/")
+                box.press("Enter")
+                expect(page.get_by_role("alert")).to_be_visible()
+                page.get_by_label("Remove preview").click()
+                box.evaluate(
+                    """(el,url)=>{const dt=new DataTransfer();dt.setData('text/plain',url);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))}""",
+                    "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+                )
+                expect(page.locator(".result .primary")).to_be_visible(timeout=120000)
+                page.locator(".poster").evaluate("(image) => image.decode()")
+                page.screenshot(path=output / f"{width}-preview.png", full_page=True)
+                menu = page.get_by_role("combobox", name="Quality", exact=True)
+                if width == 390:
+                    menu.tap()
+                else:
+                    menu.click()
+                expect(page.get_by_role("listbox")).to_be_visible()
+                page.wait_for_timeout(230)
+                page.screenshot(path=output / f"{width}-menu.png")
+                page.keyboard.press("Escape")
+                expect(menu).to_be_focused()
+                output_type = page.get_by_role("combobox", name="Download as")
+                output_type.click()
+                page.get_by_role("option", name="MP3 audio").click()
+                expect(menu).to_have_count(0)
+                output_type.click()
+                page.get_by_role("option", name="Video with audio").click()
+                more = page.get_by_text("More options", exact=True)
+                more.click()
+                page.get_by_role("button", name="Increase Start").click()
+                start = page.get_by_role("spinbutton", name="Start")
+                expect(start).to_have_value("1")
+                start.fill("")
+                toggle = page.get_by_role("switch", name="Save thumbnail")
+                toggle.click()
+                expect(toggle).to_be_checked()
+                page.wait_for_timeout(250)
+                page.evaluate("window.scrollTo(0, 0)")
+                page.screenshot(path=output / f"{width}-extras.png", full_page=True)
+                toggle.press("Space")
+                expect(toggle).not_to_be_checked()
+                more.click()
+                if width == 1440:
+                    box.press("Enter")
+                else:
+                    page.locator(".result .primary").click()
+                expect(page.locator(".job").first).to_be_visible()
+                expect(page.get_by_text("Open file", exact=True)).to_have_count(
+                    1 if width == 1440 else 2, timeout=180000
+                )
+                page.screenshot(path=output / f"{width}-finished.png", full_page=True)
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                print("Download finished", width, flush=True)
+                if width == 1440 and os.getenv("TEST_SCREENSHOT"):
+                    page.set_viewport_size(dict(width=1260, height=710))
+                    box.fill(
+                        "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                    )
+                    box.press("Enter")
+                    expect(page.locator(".poster")).to_be_visible(timeout=30000)
+                    page.locator(".poster").evaluate("(image) => image.decode()")
+                    page.mouse.move(0, 0)
+                    page.wait_for_timeout(450)
+                    page.screenshot(path=output / "workspace.png")
+                    page.get_by_label("Remove preview").click()
+            page.get_by_role("button", name="History", exact=True).click()
+            page.get_by_label("Search history", exact=True).fill("zoo")
+            expect(page.locator(".job")).to_have_count(2)
+            page.get_by_label("Search history", exact=True).fill("nonmatching")
+            expect(page.locator(".job")).to_have_count(0)
+            page.get_by_role("button", name="Clear Search history").click()
+            expect(page.locator(".job")).to_have_count(2)
+            if os.getenv("TEST_CAROUSEL"):
+                page.get_by_role("button", name="Downloads", exact=True).click()
+                expect(
+                    page.get_by_role("button", name="Instagram", exact=True)
+                ).to_have_count(0)
+                box.fill("https://www.instagram.com/p/BQ0eAlwhDrw/")
+                box.press("Enter")
+                all_items = page.get_by_role("checkbox", name="Select all")
+                expect(all_items).to_be_checked(timeout=90000)
+                page.locator(".griditems").get_by_role("checkbox").first.tap()
+                expect(all_items).to_have_attribute("aria-checked", "mixed")
+                page.get_by_role("switch", name="Save as ZIP").tap()
+                page.wait_for_timeout(300)
+                page.evaluate("window.scrollTo(0, 0)")
+                page.screenshot(path=output / "carousel.png", full_page=True)
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert page.locator(".griditems .checkControl").evaluate_all(
+                    "items => items.every(el => el.scrollHeight <= el.clientHeight + 1)"
+                )
+                all_items.press("Space")
+                expect(all_items).to_be_checked()
+                all_items.press("Space")
+                expect(page.locator(".result .primary")).to_be_disabled()
+                print("Carousel controls passed", flush=True)
+            import secrets
+
+            pin = str(100000 + secrets.randbelow(900000))
+            page.get_by_role("button", name="Hide details").click()
+            page.get_by_label("PIN", exact=True).fill(pin)
+            page.get_by_label("Confirm PIN", exact=True).fill(pin)
+            page.get_by_text("Set PIN and hide", exact=True).click()
+            expect(page.locator(".poster")).to_have_count(0)
+            for view in ["History", "Queue", "History"]:
+                page.get_by_role("button", name=view, exact=True).click()
+                expect(page.locator(".job h3").first).to_have_text("Hidden download")
+                page.get_by_role("button", name="Reveal details", exact=True).click()
+                page.get_by_label("PIN", exact=True).fill(pin)
+                page.get_by_role("button", name="Unlock", exact=True).click()
+                expect(page.locator(".job h3").first).to_have_text("Me at the zoo")
+            page.reload()
+            expect(page.locator(".job h3").first).to_have_text("Hidden download")
+            print("PIN and automatic relocking passed", flush=True)
+            browser.close()
+    finally:
+        server.terminate()
+        server.wait()

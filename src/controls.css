@@ -1,0 +1,511 @@
+/* Compact glass controls. Native text editing stays available inside the custom shells. */
+button,
+input,
+textarea {
+  appearance: none;
+  -webkit-appearance: none;
+}
+[hidden] {
+  display: none !important;
+}
+.control {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.controlName {
+  font-size: 12.5px;
+  color: #50595f;
+  font-weight: 530;
+  margin-left: 5px;
+  letter-spacing: -0.016em;
+}
+.surface,
+.switchControl .indicator,
+.checkControl .indicator {
+  border: 1px solid #ffffffeb;
+  background: linear-gradient(125deg, #ffffffb0, #ffffff60);
+  box-shadow:
+    inset 0 1px 0 #fff9,
+    0 0 0 1px #2b52600e,
+    0 3px 9px -5px #30495828;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+.surface {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  gap: 9px;
+  padding: 0 13px;
+  border-radius: 16px;
+  text-align: left;
+  color: #181c1e;
+  font-size: 13.5px;
+}
+.surface:hover {
+  background-color: #ffffff70;
+  transform: none;
+}
+.surface:focus-within,
+.surface[data-state="open"] {
+  border-color: white;
+  background-color: #ffffff90;
+  box-shadow:
+    0 0 0 2px #8caabb99,
+    0 4px 18px #6c9bb01c;
+}
+.surface > svg {
+  color: #60696d;
+  width: 17px;
+  height: 17px;
+}
+.surface input {
+  background: none;
+  border: 0;
+  outline: none;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-weight: 470;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  padding: 9px 0;
+  box-shadow: none;
+}
+.surface input::placeholder {
+  color: #686f74;
+}
+.surface input::selection,
+textarea::selection {
+  background: #bddff1;
+  color: #0d161e;
+}
+.textField {
+  padding-right: 6px;
+}
+.surface button {
+  min-width: 31px;
+  min-height: 31px;
+  padding: 0;
+  justify-content: center;
+  color: #30383b;
+}
+.surface button svg {
+  width: 15px;
+  height: 15px;
+}
+.surface button:hover {
+  background: #e5edf2;
+  color: black;
+}
+.textField .fieldClear {
+  color: #687275;
+}
+.stepper {
+  padding: 4px 6px;
+  gap: 7px;
+}
+.stepper input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+  min-width: 0;
+  padding-block: 5px;
+}
+.stepper span {
+  font-size: 12px;
+  color: #60696d;
+  white-space: nowrap;
+}
+.stepper button {
+  background: linear-gradient(#fff, #ffffffba);
+  border: 1px solid #fff;
+  box-shadow: 0 1px 4px #05273512;
+}
+.stepper button:disabled {
+  opacity: 0.38;
+  transform: none;
+}
+.stepper button:not(:disabled):hover {
+  background: #1b1c1d;
+  color: white;
+}
+.picker {
+  cursor: pointer;
+  gap: 7px;
+  padding: 0 11px;
+}
+.picker > svg:last-child {
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+}
+.picker[data-state="open"] > svg {
+  color: var(--ink);
+}
+.currentChoice {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickerMenu {
+  min-width: min(
+    max(220px, var(--radix-select-trigger-width)),
+    var(--radix-select-content-available-width)
+  );
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  max-height: min(370px, var(--radix-select-content-available-height));
+  background: linear-gradient(145deg, #f5fbffef, #fffaf6f2);
+  backdrop-filter: blur(28px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 white,
+    0 0 0 1px #3350610c,
+    0 16px 48px -12px #243b5047,
+    0 3px 10px #384a5c09;
+  border-radius: 21px;
+  border: 1px solid #fff;
+  z-index: 20;
+  overflow: hidden;
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: menuIn 0.16s ease-out;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.menuViewport {
+  padding: 5px;
+}
+.pickerOption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 9px 12px;
+  min-height: 40px;
+  border-radius: 15px;
+  cursor: pointer;
+  color: #282e33;
+  user-select: none;
+  outline: none;
+  font-size: 13.5px;
+  font-weight: 480;
+}
+.choiceText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.choiceText small {
+  font-size: 12px;
+  font-weight: 415;
+  color: #5d676d;
+}
+.pickerOption[data-state="checked"] {
+  font-weight: 610;
+  background: #fff9;
+}
+.pickerOption[data-highlighted] {
+  background: #dceaf1;
+  color: #0c171d;
+}
+.checkedChoice {
+  display: grid;
+  place-items: center;
+  background: #161818;
+  color: white;
+  border-radius: 50%;
+  height: 19px;
+  width: 19px;
+  flex: none;
+}
+.checkedChoice svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+.menuScroll {
+  display: grid;
+  place-items: center;
+  height: 23px;
+  color: #535d62;
+}
+.menuScroll svg {
+  width: 15px;
+  height: 15px;
+}
+.options .control {
+  flex: 1 1 155px;
+}
+.result .options {
+  gap: 10px;
+}
+.result .options .control:last-child {
+  flex-grow: 1.12;
+}
+.trimFields,
+.galleryTools,
+.sessionImport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin-top: 12px;
+}
+.sessionImport {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.galleryTools {
+  margin-top: 0;
+}
+summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 40px;
+  color: #373f45;
+  border-radius: 15px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 540;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  background: #ffffff80;
+}
+summary svg {
+  width: 16px;
+  height: 16px;
+}
+summary svg:last-child {
+  transition: transform 0.17s;
+}
+details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.extras[open] {
+  border-block: 1px solid #47606c18;
+  padding-block: 5px 18px;
+}
+.switchControl,
+.checkControl {
+  font-size: 13px;
+  padding: 0 6px;
+  gap: 10px;
+  min-height: 40px;
+  text-align: left;
+  justify-self: start;
+  min-width: 0;
+  border-radius: 12px;
+}
+.switchControl:hover,
+.checkControl:hover {
+  background: #ffffff65;
+}
+.indicator {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.switchControl .indicator {
+  width: 36px;
+  height: 21px;
+  border-radius: 20px;
+  background: #c5cfd4;
+  border: 0;
+  box-shadow: inset 0 1px 3px #29445218;
+  justify-content: start;
+  padding: 2px;
+}
+.switchControl .indicator:before {
+  content: "";
+  background: white;
+  box-shadow: 0 1px 4px #263a4b44;
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+.switchControl[aria-checked="true"] .indicator:before {
+  transform: translateX(15px);
+}
+.checkControl .indicator {
+  width: 19px;
+  height: 19px;
+  border-radius: 7px;
+  border-color: #b6c4ce;
+}
+.checkControl .indicator svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.5;
+}
+:is(.switchControl, .checkControl):not([aria-checked="false"]) .indicator {
+  background: #151819;
+  border-color: #151819;
+  color: white;
+}
+.toggleText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list,
+.griditems {
+  max-height: 370px;
+  overflow: auto;
+  scrollbar-width: thin;
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px;
+  display: grid;
+  gap: 8px;
+}
+.list .checkControl,
+.griditems .checkControl {
+  width: 100%;
+  background: #ffffff7d;
+  border: 1px solid #ffffffdf;
+  padding: 9px;
+  border-radius: 16px;
+}
+.list img {
+  width: 68px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.list .toggleText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.griditems {
+  grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr));
+}
+.griditems .checkControl:has(img) {
+  position: relative;
+}
+.griditems .checkControl:has(img) .indicator {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  box-shadow:
+    0 0 0 2px #ffffffcc,
+    0 1px 5px #20334239;
+}
+.griditems .checkControl:has(img)[aria-checked="false"] .indicator {
+  background: #fffffff0;
+}
+.griditems .checkControl {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.griditems .toggleText {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: 100%;
+}
+.griditems img {
+  margin-bottom: 4px;
+  width: 100%;
+  height: 106px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+:is(.griditems, .list) .checkControl[aria-checked="true"] {
+  background: #e5f1f8a3;
+  border-color: #a7c3d4;
+}
+.transferMeter {
+  height: 6px;
+  overflow: hidden;
+  background: #26364613;
+  box-shadow: inset 0 1px 2px #1014180a;
+  border-radius: 10px;
+}
+.transferMeter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #20333d, #618a9d);
+  transition: width 0.33s ease-out;
+}
+.control input,
+.control .picker,
+summary {
+  scroll-margin-top: 90px;
+}
+@media (max-width: 620px) {
+  .trimFields,
+  .sessionImport {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sessionImport button {
+    justify-self: start;
+  }
+  .surface input {
+    font-size: 16px;
+  }
+  .pickerOption {
+    min-height: 44px;
+  }
+  .result .options .control {
+    flex-basis: 100%;
+  }
+  .checkControl,
+  .switchControl {
+    min-height: 44px;
+  }
+  .galleryTools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .galleryTools .picker > svg:first-child {
+    display: none;
+  }
+  .extras summary {
+    gap: 5px;
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  .result > .primary {
+    padding: 0 14px;
+  }
+  .result .head {
+    flex-wrap: wrap;
+  }
+  .result .head > div {
+    flex: 1 1 112px;
+  }
+}
+@media (max-width: 370px) {
+  .galleryTools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result > .primary {
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,10 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+yt-dlp[default]
+gallery-dl
+playwright
+requests
+beautifulsoup4
+pillow
+pytest
+httpx

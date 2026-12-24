@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 152" fill="none">
+<defs>
+ <linearGradient id="blue" x2=".5" y2="1"><stop stop-color="#e7f7ff"/><stop offset=".63" stop-color="#b2d8ed"/><stop offset="1" stop-color="#8ebedb"/></linearGradient>
+ <linearGradient id="warm" x2=".6" y2="1"><stop stop-color="#fff4e6"/><stop offset=".6" stop-color="#f5d9c0"/><stop offset="1" stop-color="#efba94"/></linearGradient>
+ <linearGradient id="paper" x2=".55" y2=".9"><stop stop-color="#fff"/><stop offset="1" stop-color="#ebedee"/></linearGradient>
+ <linearGradient id="glass" x1=".2" x2=".34" y2="1"><stop stop-color="#fff" stop-opacity=".86"/><stop offset=".38" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#e7e9eb" stop-opacity=".94"/></linearGradient>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#3f4e58" flood-opacity=".15"/></filter>
+ <filter id="blur" x="-50%" y="-70%" width="200%" height="250%"><feGaussianBlur stdDeviation="6"/></filter>
+ <clipPath id="mask"><path d="M43 76Q43 68 52 68H89Q96 68 101 74L107 80Q111 84 118 84H170Q178 84 177 94L172 122Q170 134 157 134H64Q51 134 49 122Z"/></clipPath>
+ <g id="files">
+ <g transform="rotate(18 146 70)"><rect x="116" y="38" width="64" height="73" rx="13" fill="url(#warm)" stroke="#fff"/><path d="M143 73V55l18-4v17" stroke="#85664c" stroke-linejoin="round" stroke-width="2.3"/><g fill="#85664c"><ellipse cx="139" cy="73" rx="5" ry="4"/><ellipse cx="157" cy="68" rx="5" ry="4"/></g></g>
+ <g transform="rotate(-18 74 70)"><rect x="40" y="32" width="69" height="78" rx="14" fill="url(#blue)" stroke="#fff"/><rect x="54" y="47" width="26" height="22" rx="5" stroke="#446e89" stroke-width="2"/><path d="m56 67 8-8 4 3 5-5 6 7" stroke="#446e89" stroke-width="2"/><circle cx="62" cy="53" r="2.4" fill="#446e89"/></g>
+ <g transform="rotate(6 110 50)" filter="url(#shadow)"><rect x="81" y="13" width="62" height="86" rx="14" fill="url(#paper)" stroke="#fff" stroke-width="2"/><circle cx="112" cy="44" r="15" fill="#191a1c"/><path d="M109 38Q108 37 108 39V49Q108 51 110 50L118 45Q120 44 118 43Z" fill="#fff"/></g>
+ </g>
+</defs>
+<ellipse cx="110" cy="134" rx="61" ry="6" fill="#d4d8dc" filter="url(#blur)"/>
+<g filter="url(#shadow)"><rect x="49" y="65" width="123" height="64" rx="14" fill="#cfd6dc"/><use href="#files"/>
+<g clip-path="url(#mask)"><use href="#files" filter="url(#blur)"/><rect x="36" y="64" width="150" height="74" fill="url(#glass)"/></g>
+<path d="M43 76Q43 68 52 68H89Q96 68 101 74L107 80Q111 84 118 84H170Q178 84 177 94L172 122Q170 134 157 134H64Q51 134 49 122Z" stroke="white" stroke-width="2"/>
+<path d="M111 96v20m-8-8 8 8 8-8" stroke="#42454a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g></svg>

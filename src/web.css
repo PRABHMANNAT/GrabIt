@@ -1,0 +1,93 @@
+.companion {
+  max-width: 670px;
+  display: grid;
+  gap: 12px;
+}
+.companion .toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-right: 20px;
+}
+.companion a,
+.companion small,
+.draft,
+.handoff,
+.start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.companion a {
+  font-weight: 670;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.companion h1 {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.companion p {
+  margin-top: 8px;
+  color: #465159;
+  max-width: 52ch;
+  line-height: 1.6;
+}
+.companion .panel {
+  padding: clamp(18px, 4vw, 30px);
+}
+.companion .paste {
+  margin: 22px 0 8px;
+  min-height: 50px;
+}
+.companion textarea {
+  flex: 1;
+  min-width: 0;
+  white-space: pre;
+}
+.companion .handoff {
+  justify-content: flex-end;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.companion .outline,
+.companion .primary {
+  border-radius: 30px;
+  padding: 0 17px;
+  min-height: 42px;
+}
+.companion .primary {
+  background: #101314;
+  color: white;
+}
+.companion a:hover {
+  opacity: 0.8;
+}
+.companion small {
+  font-size: 12px;
+}
+.draft {
+  padding-left: 12px;
+  border-bottom: 1px solid #12283711;
+}
+.draft button {
+  margin-left: auto;
+}
+.start {
+  gap: 24px;
+  justify-content: space-between;
+}
+@media (max-width: 560px) {
+  .start {
+    align-items: start;
+    flex-direction: column;
+  }
+  .companion .handoff {
+    justify-content: start;
+  }
+  .companion .handoff > * {
+    justify-content: center;
+    width: 100%;
+  }
+}

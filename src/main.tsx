@@ -1,0 +1,618 @@
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Eye,
+  EyeOff,
+  Clipboard,
+  CornerDownLeft,
+  FolderOpen,
+  Search,
+  History,
+  Link2,
+  ListVideo,
+  Download,
+  ArrowUpRight,
+  Folder,
+  SlidersHorizontal,
+  ChevronDown,
+  X,
+  CheckCircle2,
+  LoaderCircle,
+  Pause,
+  Play,
+  RotateCcw,
+  File,
+  ListOrdered,
+} from "lucide-react";
+import { Privacy } from "./Privacy";
+import {
+  api,
+  bytes,
+  duration,
+  NAME,
+  type Preview,
+  type Job,
+  type Settings,
+  type Problem,
+} from "./api";
+import { Preferences } from "./Preferences";
+import { TextField } from "./Controls";
+
+import { Alert, Result } from "./Preview";
+import "@fontsource-variable/manrope";
+import "./style.css";
+import "./controls.css";
+import "./compact.css";
+
+document.title = NAME;
+// The companion sends only a draft in the fragment. Inspection needs a local click.
+const draft =
+  new URLSearchParams(location.hash.slice(1)).get("links")?.slice(0, 32768) ||
+  "";
+if (location.hash) window.history.replaceState(null, "", location.pathname);
+type View = "Downloads" | "Queue" | "History";
+function App() {
+  const [tab, go] = useState<View>("Downloads");
+  const [prefs, expand] = useState(false);
+  const [protectedView, protect] = useState<boolean>();
+  const [token, reveal] = useState("");
+  const [prompt, ask] = useState(false);
+  const [seconds, expire] = useState(0);
+  const locked = protectedView !== false && !token;
+  const tokenRef = useRef("");
+  function hide() {
+    const old = tokenRef.current;
+    tokenRef.current = "";
+    reveal("");
+    search("");
+    ask(false);
+    if (old) {
+      setJobs([]);
+      api("privacy/lock", {}, "POST", old).catch(() => {});
+    }
+  }
+  function eye() {
+    if (token) hide();
+    else ask(true);
+  }
+  useEffect(() => {
+    api("privacy")
+      .then((s) => protect(s.configured))
+      .catch(warn);
+    function onHide() {
+      if (document.hidden) hide();
+    }
+    window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, []);
+  useEffect(() => {
+    if (!token) return;
+    const timer = setTimeout(hide, seconds * 1000);
+    return () => clearTimeout(timer);
+  }, [token, seconds]);
+  const [jobs, setJobs] = useState<Job[]>([]),
+    [online, connect] = useState(false);
+  const [settings, configure] = useState<Settings>();
+  const [links, input] = useState(draft),
+    [previews, show] = useState<Preview[]>([]),
+    [issue, warn] = useState<Problem>();
+  const box = useRef<HTMLTextAreaElement>(null);
+  const inputPage = tab === "Downloads";
+  const current = jobs.filter((j) => !["done", "cancelled"].includes(j.state));
+  const recent = jobs.filter(
+    (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
+  );
+  const [query, search] = useState("");
+  const visible =
+    tab === "Queue"
+      ? [...current, ...recent]
+      : tab === "History"
+        ? jobs.filter((j) =>
+            (j.platform + " " + j.title + " " + j.url + " " + j.state)
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+          )
+        : [...current, ...recent.slice(0, 3)];
+  useEffect(() => {
+    let active = true;
+    let seq = 0;
+    const s = new EventSource("/api/jobs/events");
+    s.onmessage = async (e) => {
+      connect(true);
+      if (!token) return setJobs(JSON.parse(e.data));
+      const n = ++seq;
+      try {
+        const data = await api("jobs", undefined, "GET", token);
+        if (active && seq === n && token === tokenRef.current) {
+          if (data.some((j: Job) => !j.url)) hide();
+          else setJobs(data);
+        }
+      } catch {
+        if (active) hide();
+      }
+    };
+    s.onopen = () => connect(true);
+    s.onerror = () => {
+      connect(false);
+      if (active && token) hide();
+    };
+    return () => {
+      active = false;
+      s.close();
+    };
+  }, [token, protectedView]);
+  useEffect(() => {
+    api("settings").then(configure).catch(warn);
+  }, []);
+  useEffect(() => {
+    box.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [tab]);
+  function nav(i: View) {
+    hide();
+    expand(false);
+    go(i);
+    warn(undefined);
+  }
+  async function inspect(url: string, scope = "") {
+    const pending = { url, items: [], key: crypto.randomUUID(), loading: true };
+    show((prev) => [...prev.filter((p) => p.url !== url), pending]);
+    let result;
+    try {
+      result = await api("inspect", { url, scope });
+    } catch (e) {
+      result = { ...pending, loading: false, problem: e as Problem };
+    }
+    show((prev) => prev.map((p) => (p === pending ? result : p)));
+  }
+  async function submit(value = links) {
+    const urls = [
+      ...new Set(
+        value
+          .split(/\r?\n/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (!urls.length) {
+      warn({ message: "Paste a link first." });
+      box.current?.focus();
+      return;
+    }
+    warn(undefined);
+    input("");
+    for (const url of urls) await inspect(url);
+  }
+  async function paste() {
+    try {
+      submit(await navigator.clipboard.readText());
+    } catch {
+      box.current?.focus();
+      warn({ message: "Use Ctrl + V in the link box to paste." });
+    }
+  }
+  function action(path: string) {
+    warn(undefined);
+    api(path, {}, "POST", token).catch(warn);
+  }
+  function destination(text: View, icon: React.ReactNode) {
+    return (
+      <button
+        aria-label={text}
+        aria-current={tab === text ? "page" : undefined}
+        onClick={() => nav(text)}
+      >
+        {icon}
+        <span className="tip">{text}</span>
+        {text === "Queue" && current.length > 0 && <b>{current.length}</b>}
+      </button>
+    );
+  }
+  return (
+    <>
+      <a href="#main" className="skip">
+        Skip to downloads
+      </a>
+      <div className="glass">
+        <header className="toolbar">
+          <div className="wordmark">
+            <img src="/mark.svg" alt="" />
+            <strong>{NAME}</strong>
+            <i
+              className={online ? "up" : ""}
+              role="img"
+              aria-label={online ? "Connected" : "Connecting"}
+              data-tip={online ? "Connected" : "Connecting…"}
+            />
+          </div>
+          <nav aria-label="Main">
+            {destination("Downloads", <Download />)}
+            {destination("Queue", <ListOrdered />)}
+            {destination("History", <History />)}
+            <button
+              className="eye"
+              aria-label={locked ? "Reveal details" : "Hide details"}
+              disabled={protectedView === undefined}
+              onClick={eye}
+            >
+              {locked ? <EyeOff /> : <Eye />}
+              <span className="tip">
+                {locked ? "Reveal details" : "Hide details"}
+              </span>
+            </button>
+          </nav>
+          <button
+            aria-label="Open download folder"
+            data-tip={locked ? "Unlock to open folder" : "Open download folder"}
+            className="folderButton"
+            onClick={() => (locked ? eye() : action("folder"))}
+          >
+            <FolderOpen />
+            <span>Open folder</span>
+          </button>
+        </header>
+        {prompt && (
+          <Privacy
+            setup={!protectedView}
+            close={() => ask(false)}
+            success={(key, ttl) => {
+              setJobs([]);
+              protect(true);
+              expire(ttl);
+              tokenRef.current = key;
+              reveal(key);
+              ask(false);
+            }}
+          />
+        )}
+        <main id="main">
+          <div
+            className={inputPage ? "workspace split" : "workspace"}
+            data-enter=""
+          >
+            {inputPage && (
+              <div
+                className={previews.length ? "composer inspecting" : "composer"}
+              >
+                <section className="panel form">
+                  <h1>New download</h1>
+                  <div className="paste">
+                    <div className="flex gap-3 items-start">
+                      <Link2 className="mt-1" />
+                      <textarea
+                        id="media-links"
+                        aria-label="Media links"
+                        ref={box}
+                        rows={Math.min(4, links.split("\n").length)}
+                        wrap="off"
+                        placeholder="Paste a link or @username"
+                        value={links}
+                        onChange={(e) => input(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            if (!links && previews.length === 1)
+                              document
+                                .querySelector<HTMLButtonElement>(
+                                  ".result .primary",
+                                )
+                                ?.click();
+                            else submit();
+                          }
+                        }}
+                        onPaste={(e) => {
+                          const val = e.clipboardData.getData("text");
+                          if (val.trim()) {
+                            e.preventDefault();
+                            submit(val);
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="row justify-between">
+                      <button
+                        className="clipboard"
+                        data-tip="Paste from clipboard"
+                        aria-label="Paste from clipboard"
+                        onClick={paste}
+                      >
+                        <Clipboard />
+                      </button>
+                      <button
+                        className="primary"
+                        aria-label={
+                          links.includes("\n")
+                            ? "Inspect links"
+                            : "Inspect link"
+                        }
+                        disabled={!links && previews.some((p) => p.loading)}
+                        onClick={() => submit()}
+                      >
+                        {!links && previews.some((p) => p.loading)
+                          ? "Inspecting…"
+                          : links.includes("\n")
+                            ? "Inspect links"
+                            : "Inspect link"}
+                        <CornerDownLeft />
+                      </button>
+                    </div>
+                  </div>
+                  <label className="sr-only" htmlFor="media-links">
+                    Paste one link per line to inspect automatically.
+                  </label>
+                  {settings && (
+                    <>
+                      <button
+                        className="defaults"
+                        aria-expanded={prefs}
+                        aria-label="Download settings"
+                        onClick={() => expand(!prefs)}
+                      >
+                        <Folder />
+                        <span className="location">
+                          {settings.folder
+                            .split(/[\\/]/)
+                            .filter(Boolean)
+                            .slice(-2)
+                            .join(" / ")}
+                        </span>
+                        <span className="defaultQuality">
+                          {settings.quality === "best"
+                            ? "Best quality"
+                            : settings.quality + "p"}
+                        </span>
+                        <SlidersHorizontal className="adjust" />
+                        <ChevronDown />
+                      </button>
+                      {prefs && (
+                        <Preferences value={settings} onSave={configure} />
+                      )}
+                    </>
+                  )}
+                </section>
+                {previews.map((p) => (
+                  <Result
+                    key={p.key}
+                    p={
+                      locked
+                        ? {
+                            ...p,
+                            url: "",
+                            problem: p.problem
+                              ? { ...p.problem, details: undefined }
+                              : undefined,
+                            title:
+                              p.type === "Profile"
+                                ? "Instagram profile"
+                                : undefined,
+                            items: p.items.map((it, i) => ({
+                              ...it,
+                              title: "Hidden item " + (i + 1),
+                              author: "",
+                              thumbnail: undefined,
+                            })),
+                          }
+                        : p
+                    }
+                    settings={settings}
+                    inspect={(scope) => inspect(p.url, scope)}
+                    close={() => show((prev) => prev.filter((x) => x !== p))}
+                  />
+                ))}
+                {issue && <Alert error={issue} />}
+              </div>
+            )}
+            <section className="panel library">
+              {!inputPage && <h1>{tab}</h1>}
+              {!inputPage && issue && <Alert error={issue} />}
+              {inputPage && (
+                <div className="queueTitle">
+                  <h2>Download queue</h2>
+                  <button
+                    className="icon outline"
+                    onClick={() => nav("Queue")}
+                    aria-label="View queue"
+                    data-tip="View queue"
+                  >
+                    <ArrowUpRight />
+                  </button>
+                </div>
+              )}
+              {locked && !inputPage && (
+                <button className="lockedHint" onClick={eye}>
+                  <EyeOff />
+                  Unlock to see details
+                </button>
+              )}
+              {tab === "History" && !locked && (
+                <TextField
+                  search
+                  icon={Search}
+                  label="Search history"
+                  placeholder="Search by title, site or status"
+                  value={query}
+                  onChange={search}
+                />
+              )}
+              {!visible.length ? (
+                <div className="empty">
+                  <img src="/tray.svg" alt="" />
+                  <h3>
+                    {tab === "History"
+                      ? query
+                        ? "No matching downloads"
+                        : "No downloads yet"
+                      : "Your queue is empty"}
+                  </h3>
+                  {!inputPage && (
+                    <p>
+                      {tab === "History"
+                        ? "Completed downloads will appear here."
+                        : "Paste a link in Downloads to get started."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                visible.map((j) => (
+                  <JobRow
+                    key={j.id}
+                    j={
+                      locked
+                        ? {
+                            ...j,
+                            title: "Hidden download",
+                            files: [],
+                            url: "",
+                            error: j.error
+                              ? { message: "Unlock to see the error." }
+                              : undefined,
+                          }
+                        : j
+                    }
+                    action={action}
+                    again={
+                      !locked && tab === "History"
+                        ? () => {
+                            nav("Downloads");
+                            inspect(j.url);
+                          }
+                        : undefined
+                    }
+                  />
+                ))
+              )}
+            </section>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
+function JobRow({
+  j,
+  action,
+  again,
+}: {
+  j: Job;
+  action: (s: string) => void;
+  again?: () => void;
+}) {
+  const { state: s } = j,
+    running = ["downloading", "merging", "verifying"].includes(s);
+  const cmd = (name: string) => action("jobs/" + j.id + "/" + name);
+  return (
+    <article className="panel job">
+      <div className="row">
+        {s === "done" ? (
+          <CheckCircle2 className="success" />
+        ) : running ? (
+          <LoaderCircle className="animate-spin" />
+        ) : (
+          <ListVideo />
+        )}
+        <div className="grow min-w-0">
+          <h3>{j.title}</h3>
+          <small>
+            {[
+              j.platform,
+              j.quality === "best"
+                ? "Best quality"
+                : Number(j.quality)
+                  ? j.quality + "p"
+                  : j.quality,
+              s,
+              running && Math.floor(j.percent) + "%",
+              j.speed ? bytes(j.speed) + "/s" : "",
+              j.eta ? "ETA " + duration(j.eta) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        </div>
+        {["downloading", "merging", "queued"].includes(s) && (
+          <button
+            className="icon"
+            aria-label="Pause"
+            onClick={() => cmd("pause")}
+          >
+            <Pause />
+          </button>
+        )}
+        {s === "paused" && (
+          <button
+            className="icon"
+            aria-label="Resume"
+            onClick={() => cmd("resume")}
+          >
+            <Play />
+          </button>
+        )}
+        {["cancelled", "failed"].includes(s) && (
+          <button aria-label="Retry" onClick={() => cmd("retry")}>
+            <RotateCcw />
+            Retry
+          </button>
+        )}
+        {["paused", "downloading", "merging", "queued", "failed"].includes(
+          s,
+        ) && (
+          <button
+            className="icon"
+            aria-label="Cancel"
+            onClick={() => cmd("cancel")}
+          >
+            <X />
+          </button>
+        )}
+      </div>
+      {(running || s === "paused") && (
+        <div
+          className="transferMeter"
+          role="progressbar"
+          aria-label="Download progress"
+          aria-valuenow={Math.floor(j.percent)}
+        >
+          <span style={{ width: j.percent + "%" }} />
+        </div>
+      )}
+      {again && (
+        <div className="row wrap justify-between">
+          <small>{new Date(j.created * 1000).toLocaleString()}</small>
+          <button onClick={again}>
+            <RotateCcw />
+            Re-download
+          </button>
+        </div>
+      )}
+      {j.error && <Alert error={j.error} />}
+      {j.files.map((f, i) => (
+        <div key={i} className="row wrap">
+          <small className="mr-auto">
+            {f.stats?.height
+              ? f.stats.width +
+                " × " +
+                f.stats.height +
+                " · " +
+                (f.stats.audio || "No audio") +
+                " · "
+              : ""}
+            {f.path.split(".").pop()?.toUpperCase()}
+          </small>
+          <button onClick={() => cmd("open?index=" + i)}>
+            <File />
+            Open file
+          </button>
+          <button onClick={() => cmd("folder?index=" + i)}>
+            <FolderOpen />
+            Open folder
+          </button>
+        </div>
+      ))}
+    </article>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

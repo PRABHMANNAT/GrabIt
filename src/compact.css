@@ -1,0 +1,271 @@
+:root {
+  font-family: "Manrope Variable", "Segoe UI", sans-serif;
+  --pad: 21px;
+  --gap: 12px;
+  --muted: #58636c;
+}
+body {
+  font-weight: 510;
+  letter-spacing: -0.01em;
+}
+.tip {
+  white-space: nowrap;
+}
+.toolbar {
+  min-height: 48px;
+  padding-block: 4px;
+}
+.wordmark strong {
+  font-weight: 760;
+  letter-spacing: -0.055em;
+  font-size: 19px;
+}
+nav button,
+.toolbar .folderButton {
+  min-height: 35px;
+}
+nav button {
+  width: 35px;
+  height: 35px;
+}
+nav .eye {
+  margin-left: 8px;
+  background: #ffffff69;
+  box-shadow: 0 0 0 1px #fffa;
+}
+.form h1 {
+  font-size: 21px;
+  letter-spacing: -0.045em;
+  font-weight: 730;
+  margin: 0 0 15px 3px;
+}
+.form .paste {
+  padding-block: 4px;
+}
+.paste textarea {
+  font-size: 15px;
+  font-weight: 510;
+  letter-spacing: -0.015em;
+}
+.form .defaults {
+  min-height: 30px;
+  margin: 10px 0 -4px;
+  font-weight: 570;
+  font-size: 12px;
+  gap: 7px;
+}
+.defaults svg {
+  width: 15px;
+}
+.defaults svg:last-child {
+  transition: transform 0.18s;
+}
+.defaults[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.split {
+  align-items: start;
+}
+.split .library {
+  padding: 13px 17px 16px;
+  gap: 8px;
+}
+.queueTitle h2 {
+  font-weight: 720;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+}
+.library .job {
+  padding: 11px 13px;
+  gap: 7px;
+  background: linear-gradient(114deg, #ffffff8a, #ffffff50);
+  border: 1px solid #ffffffda;
+  border-radius: 18px;
+}
+.job h3 {
+  font-weight: 690;
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.job small {
+  font-size: 12px;
+  font-weight: 530;
+}
+.job button {
+  min-height: 32px;
+  font-size: 12px;
+  gap: 5px;
+  font-weight: 630;
+}
+.job button svg {
+  height: 15px;
+  width: 15px;
+}
+.split .job .row.wrap small {
+  width: auto;
+}
+.split .empty {
+  min-height: 100px;
+  padding: 0 0 5px;
+  gap: 10px;
+  flex-direction: row;
+}
+.split .empty img {
+  width: 65px;
+  margin: 0;
+}
+.split .empty h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 570;
+}
+.preferences {
+  gap: 5px;
+  margin-top: 12px;
+  border-top: 1px solid #64778620;
+  padding-top: 5px;
+}
+.preferences .panel {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: none;
+  gap: 10px;
+}
+.preferences details {
+  min-width: 0;
+}
+.preferences details[open] {
+  padding-bottom: 10px;
+}
+.preferences details > :not(summary) {
+  margin-top: 8px;
+}
+.preferences summary {
+  padding: 0 5px;
+  min-height: 34px;
+  width: 100%;
+  font-weight: 620;
+}
+.preferences summary svg:last-child {
+  margin-left: auto;
+}
+.preferences .settingsgrid {
+  gap: 10px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.preferences .surface {
+  min-height: 38px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.preferences .controlName {
+  font-size: 12px;
+}
+.preferences .control {
+  gap: 4px;
+}
+.preferences .stepper {
+  padding-block: 3px;
+}
+.preferences .primary,
+.preferences .outline {
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 650;
+  justify-self: end !important;
+}
+.preferences form {
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid #64778620 !important;
+  border-radius: 0;
+}
+.preferences .notice {
+  position: static;
+  background: #ffffffed;
+  padding: 10px 14px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #1934490d;
+}
+.pickerMenu {
+  max-height: min(257px, var(--radix-select-content-available-height));
+}
+.pickerOption {
+  min-height: 34px;
+  padding: 6px 11px;
+}
+.privacy {
+  margin: auto;
+  width: min(360px, calc(100vw - 30px));
+  color: var(--ink);
+  border-radius: 26px;
+  padding: 22px;
+  background: linear-gradient(120deg, #f3fbffeb, #fff8f3eb);
+  border: 1px solid white;
+  box-shadow: 0 25px 90px #20384730;
+  backdrop-filter: blur(26px);
+}
+.privacy::backdrop {
+  backdrop-filter: blur(10px);
+  background: #637b8a24;
+}
+.privacy form {
+  display: grid;
+  gap: 14px;
+}
+.privacy p {
+  color: #485660;
+  font-size: 13px;
+}
+.privacy .primary {
+  justify-content: center;
+  min-height: 40px;
+}
+.privacy input:not(:placeholder-shown) {
+  letter-spacing: 0.25em;
+}
+.lockedHint {
+  align-self: start;
+  font-size: 13px;
+  min-height: 36px;
+  background: #ffffff80;
+}
+@media (max-width: 620px) {
+  :root {
+    --pad: 16px;
+  }
+  .toolbar nav button,
+  .toolbar .folderButton {
+    min-height: 38px;
+    width: 38px;
+  }
+  nav .eye {
+    margin-left: 2px;
+  }
+  .form .paste textarea {
+    font-size: 16px;
+  }
+  .split .library {
+    padding: 12px;
+  }
+  .preferences .settingsgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pickerOption {
+    min-height: 42px;
+  }
+  .preferences .surface {
+    min-height: 42px;
+  }
+}
+@media (max-width: 370px) {
+  .toolbar .folderButton,
+  .toolbar nav button {
+    min-width: 35px;
+    width: 35px;
+  }
+  .toolbar {
+    gap: 3px;
+  }
+}

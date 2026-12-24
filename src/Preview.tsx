@@ -1,0 +1,431 @@
+import { useState } from "react";
+import {
+  Download,
+  X,
+  Film,
+  LoaderCircle,
+  CircleAlert,
+  MonitorPlay,
+  Layers,
+  FileDown,
+  Subtitles,
+  ListFilter,
+  ChevronDown,
+  SlidersHorizontal,
+} from "lucide-react";
+import { Picker, Stepper, Toggle, containers } from "./Controls";
+import {
+  api,
+  bytes,
+  duration,
+  type Preview,
+  type Settings,
+  type Problem,
+} from "./api";
+
+export function Alert({ error }: { error: Problem }) {
+  return (
+    <div className="alert" role="alert">
+      <CircleAlert />
+      <div>
+        {error.message} <span>{error.action}</span>
+        {error.details && (
+          <details>
+            <summary>
+              Show details <ChevronDown />
+            </summary>
+            <pre>{error.details}</pre>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
+export function Result({
+  p,
+  close,
+  settings,
+  inspect,
+}: {
+  p: Preview;
+  close: () => void;
+  settings?: Settings;
+  inspect: (scope?: string) => void;
+}) {
+  const item = p.items[0],
+    fs = item?.formats || [];
+  const [quality, setQuality] = useState(
+    fs.find((f) => String(f.height) === settings?.quality)
+      ? settings!.quality
+      : "best",
+  );
+  const [mode, setMode] = useState(settings?.mode || "max");
+  const [audio, setAudio] = useState("");
+  const [subtitle, setSub] = useState("");
+  const [thumbnail, setThumb] = useState(false);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [selected, select] = useState(p.items.map((_, i) => i));
+  const [issue, setIssue] = useState<Problem>();
+  const [busy, setBusy] = useState(false);
+  const [archive, setArchive] = useState(false);
+  const [filter, filterBy] = useState("all");
+  const multi = p.items.length > 1,
+    playlist = p.type === "Playlist";
+  const filtered = p.items.flatMap((it, i) =>
+    filter === "all" || it.kind === filter ? [i] : [],
+  );
+  async function add() {
+    if (!Number.isFinite(Number(start)) || !Number.isFinite(Number(end)))
+      return setIssue({ message: "Enter times in seconds." });
+    setBusy(true);
+    try {
+      await api("jobs", {
+        key: p.key,
+        indices: selected,
+        options: {
+          quality: audio ? "best" : quality,
+          mode,
+          audio,
+          subtitle,
+          thumbnail,
+          start: Number(start),
+          end: Number(end),
+          zip: archive,
+        },
+      });
+      close();
+    } catch (e) {
+      setIssue(e as Problem);
+      setBusy(false);
+    }
+  }
+  return (
+    <article className="panel result">
+      <button
+        className="icon close"
+        aria-label="Remove preview"
+        onClick={close}
+      >
+        <X />
+      </button>
+      {p.loading ? (
+        <div className="row">
+          <LoaderCircle className="animate-spin" />
+          Inspecting {p.url}
+        </div>
+      ) : p.problem ? (
+        <>
+          <Alert error={p.problem} />
+          <button onClick={() => inspect()}>Try again</button>
+        </>
+      ) : p.type === "Profile" ? (
+        <>
+          <h3>{p.title}</h3>
+          <div className="row wrap">
+            {Object.entries({
+              avatar: "Profile picture",
+              stories: "Stories",
+              highlights: "Highlights",
+              posts: "Posts",
+            }).map(([scope, title]) => (
+              <button
+                className="outline"
+                key={scope}
+                onClick={() => inspect(scope)}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        item && (
+          <>
+            <div className="row head">
+              {item.thumbnail ? (
+                <img
+                  className="poster"
+                  src={item.thumbnail}
+                  alt=""
+                  onError={(e) => (e.currentTarget.hidden = true)}
+                />
+              ) : (
+                <Film />
+              )}
+              <div className="min-w-0">
+                <small>
+                  {[
+                    item.platform,
+                    p.type || item.type,
+                    duration(item.duration),
+                    multi ? p.items.length + " items" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+                <h3>{p.title || item.title}</h3>
+                {item.author}
+                {item.engine === "video" && !item.audio && fs.length > 0 && (
+                  <small className="block">No audio track reported</small>
+                )}
+              </div>
+            </div>
+            {p.items.some((i) => i.duplicate) && (
+              <p className="warning">
+                Already in the queue or history. New files get a separate name.
+              </p>
+            )}
+            {!multi && item.engine !== "video" && (
+              <small>
+                {[
+                  item.kind,
+                  item.width && item.height
+                    ? item.width + " × " + item.height
+                    : "",
+                  bytes(item.size),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            )}
+            {multi && (
+              <>
+                {!playlist && (
+                  <div className="galleryTools">
+                    <Picker
+                      label="Filter"
+                      icon={ListFilter}
+                      value={filter}
+                      options={[
+                        "all",
+                        ...new Set(p.items.map((it) => it.kind)),
+                      ].map((kind) => ({
+                        value: kind,
+                        name:
+                          kind === "all"
+                            ? "All types"
+                            : kind[0].toUpperCase() + kind.slice(1),
+                      }))}
+                      onChange={(kind) => {
+                        filterBy(kind);
+                        select(
+                          p.items.flatMap((it, i) =>
+                            kind === "all" || it.kind === kind ? [i] : [],
+                          ),
+                        );
+                      }}
+                    />
+                    <Toggle checked={archive} onChange={setArchive}>
+                      Save as ZIP
+                    </Toggle>
+                  </div>
+                )}
+                <Toggle
+                  box
+                  mixed={
+                    selected.length > 0 && selected.length < filtered.length
+                  }
+                  checked={selected.length === filtered.length}
+                  onChange={(on) => select(on ? filtered : [])}
+                >
+                  Select all ({selected.length}/{filtered.length})
+                </Toggle>
+                <div className={playlist ? "list" : "griditems"}>
+                  {p.items.map((it, i) => (
+                    <Toggle
+                      box
+                      key={i}
+                      hidden={filter !== "all" && filter !== it.kind}
+                      checked={selected.includes(i)}
+                      onChange={(on) =>
+                        select(
+                          on
+                            ? [...selected, i]
+                            : selected.filter((n) => n !== i),
+                        )
+                      }
+                    >
+                      {it.thumbnail && (
+                        <img src={it.thumbnail} loading="lazy" alt="" />
+                      )}
+                      <span>
+                        {it.title} {duration(it.duration)}
+                      </span>
+                      {!playlist && (
+                        <small>
+                          {[
+                            it.kind,
+                            it.width && it.height
+                              ? it.width + " × " + it.height
+                              : "",
+                            bytes(it.size),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      )}
+                    </Toggle>
+                  ))}
+                </div>
+              </>
+            )}
+            {(item.engine === "video" ||
+              (item.engine === "direct" && item.formats)) &&
+              (!multi || playlist) &&
+              p.type !== "Website" && (
+                <>
+                  <div className="row wrap options">
+                    {!audio && item.kind === "video" && (
+                      <>
+                        <Picker
+                          label="Quality"
+                          icon={MonitorPlay}
+                          value={quality}
+                          onChange={setQuality}
+                          options={[
+                            {
+                              value: "best",
+                              name: "Best quality",
+                              detail: fs[0]
+                                ? fs[0].height + "p · Highest available"
+                                : "Highest available",
+                            },
+                            ...fs.map((f) => ({
+                              value: String(f.height),
+                              name: f.height + "p",
+                              detail: [
+                                f.fps && f.fps + " fps",
+                                f.hdr,
+                                f.codec?.split(".")[0],
+                                f.size ? "~" + bytes(f.size) : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · "),
+                            })),
+                          ]}
+                        />
+                        <Picker
+                          label="Container"
+                          icon={Layers}
+                          value={mode}
+                          onChange={setMode}
+                          options={containers}
+                        />
+                      </>
+                    )}
+                    {item.audio && (
+                      <Picker
+                        label="Download as"
+                        icon={FileDown}
+                        value={audio}
+                        onChange={setAudio}
+                        options={[
+                          {
+                            value: "",
+                            name:
+                              item.kind === "audio"
+                                ? "Source file"
+                                : "Video with audio",
+                          },
+                          {
+                            value: "original",
+                            name: "Original audio",
+                            detail: "Audio only · Keep source codec",
+                          },
+                          {
+                            value: "m4a",
+                            name: "M4A audio",
+                            detail: "Audio only · AAC",
+                          },
+                          {
+                            value: "mp3",
+                            name: "MP3 audio",
+                            detail: "Audio only · MP3",
+                          },
+                        ]}
+                      />
+                    )}
+                  </div>
+                  {playlist && (
+                    <small>
+                      Choices reflect the first video. Unavailable resolutions
+                      fail individually.
+                    </small>
+                  )}
+                  <details className="extras">
+                    <summary>
+                      <SlidersHorizontal />
+                      More options
+                      <ChevronDown />
+                    </summary>
+                    <div className="trimFields">
+                      <Stepper
+                        decimal
+                        label="Start"
+                        value={start}
+                        onChange={setStart}
+                        unit="sec"
+                      />
+                      <Stepper
+                        decimal
+                        label="End"
+                        value={end}
+                        onChange={setEnd}
+                        placeholder="End"
+                        unit="sec"
+                      />
+                      {Object.keys(item.subs).length > 0 && (
+                        <Picker
+                          label="Subtitles"
+                          icon={Subtitles}
+                          value={subtitle}
+                          onChange={setSub}
+                          options={[
+                            { value: "", name: "None" },
+                            ...Object.entries(item.subs).map(
+                              ([lang, source]) => ({
+                                value: lang,
+                                name: lang,
+                                detail:
+                                  source === "automatic_captions"
+                                    ? "Auto-generated"
+                                    : undefined,
+                              }),
+                            ),
+                          ]}
+                        />
+                      )}
+                      {item.thumbnail && item.engine === "video" && (
+                        <Toggle checked={thumbnail} onChange={setThumb}>
+                          Save thumbnail
+                        </Toggle>
+                      )}
+                    </div>
+                  </details>
+                </>
+              )}
+            {item.platform.includes(".") &&
+              (p.type === "Website" || item.engine !== "direct") && (
+                <button
+                  className="outline mr-auto"
+                  onClick={() => inspect("browser")}
+                >
+                  Scan page with Chromium
+                </button>
+              )}
+            {issue && <Alert error={issue} />}
+            <button
+              className="primary ml-auto"
+              disabled={busy || !selected.length}
+              onClick={add}
+            >
+              <Download />
+              Download{multi ? " " + selected.length : ""}
+            </button>
+          </>
+        )
+      )}
+    </article>
+  );
+}
