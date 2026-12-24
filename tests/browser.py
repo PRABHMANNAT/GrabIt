@@ -177,6 +177,25 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
             page.get_by_role("button", name="History", exact=True).click()
             page.get_by_label("Search history", exact=True).fill("zoo")
             expect(page.locator(".job")).to_have_count(2)
+            row = page.locator(".historyRow").first
+            for width in [1215, 768, 320, 390]:
+                page.set_viewport_size(dict(width=width, height=732))
+                expect(row.locator("time")).to_be_visible()
+                expect(row.locator(".jobInfo")).to_contain_text("320 × 240")
+                if width == 1215:
+                    assert row.bounding_box()["height"] <= 75
+                actions = [
+                    row.get_by_role("button", name=label, exact=True)
+                    for label in ("Re-download", "Open file", "Open folder")
+                ]
+                for button in actions:
+                    expect(button).to_be_visible()
+                assert len({button.bounding_box()["y"] for button in actions}) == 1
+                assert row.evaluate("el => el.scrollWidth <= el.clientWidth")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.screenshot(
+                    path=output / f"{width}-history.png", animations="disabled"
+                )
             page.get_by_label("Search history", exact=True).fill("nonmatching")
             expect(page.locator(".job")).to_have_count(0)
             page.get_by_role("button", name="Clear Search history").click()

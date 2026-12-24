@@ -497,8 +497,28 @@ function JobRow({
   const { state: s } = j,
     running = ["downloading", "merging", "verifying"].includes(s);
   const cmd = (name: string) => action("jobs/" + j.id + "/" + name);
+  const fileInfo = (f: Job["files"][number]) => {
+    const stats = f.stats;
+    return [
+      stats?.height && `${stats.width} × ${stats.height}`,
+      stats?.height && (stats.audio || "No audio"),
+      f.path.split(".").pop()?.toUpperCase(),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+  const fileActions = (index: number) => (
+    <>
+      <button onClick={() => cmd("open?index=" + index)}>
+        <File /> Open file
+      </button>
+      <button onClick={() => cmd("folder?index=" + index)}>
+        <FolderOpen /> Open folder
+      </button>
+    </>
+  );
   return (
-    <article className="panel job">
+    <article className={again ? "panel job historyRow" : "panel job"}>
       <div className="row">
         {s === "done" ? (
           <CheckCircle2 className="success" />
@@ -509,7 +529,7 @@ function JobRow({
         )}
         <div className="grow min-w-0">
           <h3>{j.title}</h3>
-          <small>
+          <small className="jobInfo">
             {[
               j.platform,
               j.quality === "best"
@@ -524,6 +544,12 @@ function JobRow({
             ]
               .filter(Boolean)
               .join(" · ")}
+            {again && j.files[0] && <span>{fileInfo(j.files[0])}</span>}
+            {again && (
+              <time dateTime={new Date(j.created * 1000).toISOString()}>
+                {new Date(j.created * 1000).toLocaleString()}
+              </time>
+            )}
           </small>
         </div>
         {["downloading", "merging", "queued"].includes(s) && (
@@ -562,6 +588,15 @@ function JobRow({
           </button>
         )}
       </div>
+      {again && (
+        <div className="historyActions">
+          <button onClick={again}>
+            <RotateCcw />
+            Re-download
+          </button>
+          {j.files[0] && fileActions(0)}
+        </div>
+      )}
       {(running || s === "paused") && (
         <div
           className="transferMeter"
@@ -572,39 +607,15 @@ function JobRow({
           <span style={{ width: j.percent + "%" }} />
         </div>
       )}
-      {again && (
-        <div className="row wrap justify-between">
-          <small>{new Date(j.created * 1000).toLocaleString()}</small>
-          <button onClick={again}>
-            <RotateCcw />
-            Re-download
-          </button>
-        </div>
-      )}
       {j.error && <Alert error={j.error} />}
-      {j.files.map((f, i) => (
-        <div key={i} className="row wrap">
-          <small className="mr-auto">
-            {f.stats?.height
-              ? f.stats.width +
-                " × " +
-                f.stats.height +
-                " · " +
-                (f.stats.audio || "No audio") +
-                " · "
-              : ""}
-            {f.path.split(".").pop()?.toUpperCase()}
-          </small>
-          <button onClick={() => cmd("open?index=" + i)}>
-            <File />
-            Open file
-          </button>
-          <button onClick={() => cmd("folder?index=" + i)}>
-            <FolderOpen />
-            Open folder
-          </button>
-        </div>
-      ))}
+      {j.files.map((f, i) =>
+        again && i === 0 ? null : (
+          <div key={i} className="row wrap extraFile">
+            <small className="mr-auto">{fileInfo(f)}</small>
+            {fileActions(i)}
+          </div>
+        ),
+      )}
     </article>
   );
 }
