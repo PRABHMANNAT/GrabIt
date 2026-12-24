@@ -89,6 +89,7 @@ def job_view(j, private=False):
         "platform": item["platform"],
         "url": item.get("source", item["url"]),
         "revision": d.get("revision", 0),
+        "archived": d.get("archived", False),
         "favorite": not private and d.get("favorite", False),
         "conversion": (
             d["opts"]["audio"] or d["opts"].get("image") or d["opts"]["mode"]
@@ -365,8 +366,8 @@ def convert_file(key: str, req: Request, options: Options, index: int = 0):
         return job.id
 
 
-@app.post("/api/library/{key}/favorite")
-def favorite(key: str, req: Request, value: bool):
+@app.post("/api/library/{key}/{flag}")
+def mark(key: str, req: Request, value: bool, flag: Literal["favorite", "archived"]):
     with lock:
         if not privacy.revealed(req):
             raise HTTPException(403, "Unlock History first.")
@@ -375,7 +376,10 @@ def favorite(key: str, req: Request, value: bool):
             raise HTTPException(404, "Job not found.")
         if j.data["state"] not in ("done", "failed", "cancelled"):
             raise HTTPException(409, "Wait for the download to finish.")
-        j.data.update(favorite=value, revision=j.data.get("revision", 0) + 1)
+        if flag == "archived" and j.data["state"] != "done":
+            raise HTTPException(409, "Only completed jobs can be archived.")
+        j.data[flag] = value
+        j.data["revision"] = j.data.get("revision", 0) + 1
         save("job:" + key, j.data)
         return True
 

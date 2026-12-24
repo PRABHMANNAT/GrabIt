@@ -1,7 +1,7 @@
 import { duration, type Job } from "./api";
 
 import { useState } from "react";
-import { Copy, Star } from "lucide-react";
+import { Copy, Star, Archive } from "lucide-react";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState("");
@@ -64,6 +64,16 @@ export function FileDetails({
           >
             <Star fill={job.favorite ? "currentColor" : "none"} />
             {job.favorite ? "Unfavorite" : "Favorite"}
+          </button>
+        )}
+        {job.state === "done" && (
+          <button
+            onClick={() =>
+              action("library/" + job.id + "/archived?value=" + !job.archived)
+            }
+          >
+            <Archive />
+            {job.archived ? "Restore" : "Archive"}
           </button>
         )}
         {job.url && <CopyButton text={job.url} label="Copy source link" />}

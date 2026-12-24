@@ -63,6 +63,7 @@ export type Preview = {
 export type Job = {
   id: string;
   state: string;
+  archived?: boolean;
   favorite?: boolean;
   conversion?: string;
   percent: number;

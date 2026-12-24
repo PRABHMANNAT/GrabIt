@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Eye,
+  Archive,
   ListFilter,
   Star,
   Ellipsis,
@@ -112,8 +113,10 @@ function App() {
   const inputPage = tab === "Downloads";
   const current = jobs.filter((j) => !["done", "cancelled"].includes(j.state));
   const recent = jobs.filter(
-    (j) => j.state === "done" && Date.now() / 1000 - j.created < 3600,
+    (j) =>
+      !j.archived && j.state === "done" && Date.now() / 1000 - j.created < 3600,
   );
+  const [archived, showArchive] = useState(false);
   const [order, setOrder] = useState("new");
   const [format, setFormat] = useState("");
   const fileType = (f: Job["files"][number]) =>
@@ -129,6 +132,7 @@ function App() {
         ? jobs
             .filter(
               (j) =>
+                !!j.archived === (!locked && archived) &&
                 (locked ||
                   !format ||
                   j.files.some((f) => fileType(f) === format)) &&
@@ -467,12 +471,21 @@ function App() {
                       className="icon"
                       aria-label="History filters"
                       aria-expanded={filters}
-                      data-active={!!state || !!format}
+                      data-active={!!state || !!format || archived}
                       onClick={() => setFilters(!filters)}
                     >
                       <ListFilter />
                     </button>
                   </div>
+                  {archived && !filters && (
+                    <button
+                      className="outline mr-auto"
+                      onClick={() => showArchive(false)}
+                    >
+                      <Archive />
+                      Back to history
+                    </button>
+                  )}
                   {filters && (
                     <div className="historyFilters">
                       <Picker
@@ -525,6 +538,14 @@ function App() {
                         <Download />
                         Export JSON
                       </button>
+                      <button
+                        className="outline"
+                        aria-pressed={archived}
+                        onClick={() => showArchive(!archived)}
+                      >
+                        <Archive />
+                        {archived ? "Back to history" : "View archive"}
+                      </button>
                       <small>
                         {visible.length} of {jobs.length}
                       </small>
@@ -537,9 +558,11 @@ function App() {
                   <img src="/tray.svg" alt="" />
                   <h3>
                     {tab === "History"
-                      ? query || stars || state || format
-                        ? "No matching downloads"
-                        : "No downloads yet"
+                      ? archived && !locked
+                        ? "No matching archived downloads"
+                        : query || stars || state || format
+                          ? "No matching downloads"
+                          : "No downloads yet"
                       : "Your queue is empty"}
                   </h3>
                   {!inputPage && (
